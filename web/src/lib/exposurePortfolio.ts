@@ -46,3 +46,60 @@ export function reasonText({ asset, exposure }: ReviewedAsset): string {
   parts.push(asset.annual_rent_gbp === null ? 'rent not supplied' : `${formatGbpCompact(asset.annual_rent_gbp)} rent`);
   return parts.join(', ');
 }
+
+export interface ExposureKpis {
+  buildings: number;
+  exposed: number;
+  /** Annual rent of buildings with status "Exposed 2031" only. */
+  rentExposed: number;
+  /** Exposed buildings left out of rentExposed because no rent was supplied. */
+  rentUnknown: number;
+  belowMinimum: number;
+  /** Valid today, but expiring before 2031. */
+  expiringBefore2031: number;
+  expired: number;
+  unmatched: number;
+  checkSize: number;
+}
+
+export function exposureKpis(reviewed: readonly ReviewedAsset[]): ExposureKpis {
+  const count = (status: ExposureStatus): number => withStatus(reviewed, status).length;
+  const exposed = withStatus(reviewed, 'exposed_2031');
+  return {
+    buildings: reviewed.length,
+    exposed: exposed.length,
+    rentExposed: exposed.reduce((sum, r) => sum + (r.asset.annual_rent_gbp ?? 0), 0),
+    rentUnknown: exposed.filter((r) => r.asset.annual_rent_gbp === null).length,
+    belowMinimum: count('below_minimum'),
+    expiringBefore2031: reviewed.filter((r) => r.exposure.certificate_expires_before_2031 === true).length,
+    expired: reviewed.filter((r) => r.exposure.certificate_expiry !== null && r.exposure.certificate_expires_before_2031 === null).length,
+    unmatched: count('unmatched'),
+    checkSize: count('check_building_size'),
+  };
+}
+
+/** Rates the user enters from their own surveyor. RiskLens never supplies one (PLAN-V2.md rule 4). */
+export interface Rates {
+  low: number | null;
+  high: number | null;
+}
+
+/** Certificate floor area of the exposed buildings, and the budget range at the user's rates (null until both are valid). */
+export function budgetRange(reviewed: readonly ReviewedAsset[], { low, high }: Rates): { areaM2: number; range: [number, number] | null } {
+  const areaM2 = withStatus(reviewed, 'exposed_2031').reduce((sum, r) => sum + (r.asset.certificate?.floor_area_m2 ?? 0), 0);
+  return { areaM2, range: low !== null && high !== null && low <= high ? [areaM2 * low, areaM2 * high] : null };
+}
+
+export const TIMELINE_YEARS = [2027, 2028, 2029, 2030, 2031] as const;
+
+export type TimelinePosition = { side: 'before' | 'after' } | { side: 'in'; fraction: number };
+
+/** Where a date falls on the 2027 to 2031 axis. Dates off either end are shown in the margin with their year. */
+export function timelinePosition(iso: string): TimelinePosition {
+  const start = Date.UTC(TIMELINE_YEARS[0], 0, 1);
+  const end = Date.UTC(TIMELINE_YEARS[TIMELINE_YEARS.length - 1] ?? 0, 11, 31) + 86_400_000;
+  const t = Date.parse(`${iso.slice(0, 10)}T00:00:00Z`);
+  if (t < start) return { side: 'before' };
+  if (t >= end) return { side: 'after' };
+  return { side: 'in', fraction: (t - start) / (end - start) };
+}

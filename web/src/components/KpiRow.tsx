@@ -8,7 +8,7 @@ interface KpiRowProps {
   assets: readonly Asset[];
 }
 
-interface Card {
+export interface Card {
   label: string;
   value: string;
   note: string;
@@ -49,6 +49,10 @@ export function KpiRow({ assets }: KpiRowProps) {
     },
   ];
 
+  return <KpiCards cards={cards} />;
+}
+
+export function KpiCards({ cards }: { cards: readonly Card[] }) {
   return (
     <section className={styles.row} aria-label="Portfolio key figures">
       {cards.map(({ label, value, note, icon: Icon }) => (

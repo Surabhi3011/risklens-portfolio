@@ -4,8 +4,8 @@ import Papa from 'papaparse';
 import { describe, expect, it } from 'vitest';
 import type { CommercialAsset, CommercialCertificate } from '../types';
 import { buildExposureCsv } from './commercialCsv';
-import { priorityList, reasonText, reviewPortfolio } from './exposurePortfolio';
-import { parseRules } from './loadData';
+import { budgetRange, exposureKpis, priorityList, reasonText, reviewPortfolio, timelinePosition } from './exposurePortfolio';
+import { parseCommercialSample, parseRules } from './loadData';
 
 const rules = parseRules(
   JSON.parse(readFileSync(fileURLToPath(new URL('../../public/config/rules.json', import.meta.url)), 'utf-8')) as unknown,
@@ -67,6 +67,53 @@ describe('priority list', () => {
     expect(reason('same-lease-low-rent')).toBe('Band D, lease ends 2028, rent not supplied');
     expect(reason('expired')).toBe('Certificate expired 2024, lease ends 2029, £100k rent');
     expect(reason('unmatched')).toBe('1 possible certificate, lease ends 2029, £100k rent');
+  });
+});
+
+describe('exposureKpis', () => {
+  it('counts exposed buildings and their rent, and says what is missing', () => {
+    expect(exposureKpis(reviewed)).toEqual({
+      buildings: 9,
+      exposed: 4,
+      rentExposed: 620_000, // later 100k + no-lease 100k + first 420k; one rent unknown
+      rentUnknown: 1,
+      belowMinimum: 1,
+      expiringBefore2031: 0,
+      expired: 1,
+      unmatched: 1,
+      checkSize: 0,
+    });
+  });
+});
+
+describe('budgetRange', () => {
+  it('uses only the rates the user enters', () => {
+    expect(budgetRange(reviewed, { low: null, high: null })).toEqual({ areaM2: 8000, range: null });
+    expect(budgetRange(reviewed, { low: 50, high: null }).range).toBeNull();
+    expect(budgetRange(reviewed, { low: 80, high: 50 }).range).toBeNull();
+    expect(budgetRange(reviewed, { low: 50, high: 80 }).range).toEqual([400_000, 640_000]);
+  });
+});
+
+describe('timelinePosition', () => {
+  it('places dates on the 2027 to 2031 axis and marks those off either end', () => {
+    expect(timelinePosition('2026-12-31')).toEqual({ side: 'before' });
+    expect(timelinePosition('2027-01-01')).toEqual({ side: 'in', fraction: 0 });
+    expect(timelinePosition('2031-12-31').side).toBe('in');
+    expect(timelinePosition('2032-01-01')).toEqual({ side: 'after' });
+  });
+});
+
+describe('the published sample', () => {
+  const sample = parseCommercialSample(
+    JSON.parse(readFileSync(fileURLToPath(new URL('../../public/data/commercial_sample.json', import.meta.url)), 'utf-8')) as unknown,
+  );
+  const r = reviewPortfolio(sample, rules);
+
+  it('has 24 buildings in at least 8 local authorities, covering every status', () => {
+    expect(sample).toHaveLength(24);
+    expect(new Set(sample.map((a) => a.certificate?.la_name)).size).toBeGreaterThanOrEqual(8);
+    expect(new Set(r.map((x) => x.exposure.status)).size).toBe(8);
   });
 });
 

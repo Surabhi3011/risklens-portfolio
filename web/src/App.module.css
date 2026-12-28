@@ -23,6 +23,19 @@
   gap: var(--space-4);
 }
 
+/* Commercial view: the timeline needs a little more width than the V1 map. */
+.gridWide {
+  grid-template-columns: 5fr 3fr;
+}
+
+/* Commercial view: timeline with the budget below it. */
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
 .panel {
   display: flex;
   flex-direction: column;
@@ -90,7 +103,8 @@
 
 /* Mobile: sections stack and the map is 50vh. */
 @media (max-width: 900px) {
-  .grid {
+  .grid,
+  .gridWide {
     grid-template-columns: 1fr;
   }
   .mapBody {

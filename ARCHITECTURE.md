@@ -229,7 +229,8 @@ The 2031 date is a placeholder for "2031". Display it as "2031", not a specific 
 | 6 | `06_sample_portfolio.py` | `portfolio_sample.csv` (180 rows, fixed random seed, ~40% below C) |
 | 7 | `07_enrich_score.py` | `portfolio_enriched.geojson` (EPSG:4326), plus `uprn_epc.parquet` and `postcode_lookup.parquet` |
 | 8 | `08_national_commercial.py` | `commercial_large.parquet` (England and Wales; latest certificate per UPRN, then floor area over 1,000 m²), `commercial_large_no_uprn.parquet` |
-| — | `run_all.py` | runs 1–8 and copies outputs to `web/public/data/` |
+| 9 | `09_commercial_sample.py` | `commercial_sample.json` (24 real certificates; owner, names, rents, leases and building areas made up and labelled illustrative) |
+| — | `run_all.py` | runs 1–9 and copies outputs to `web/public/data/` |
 
 ## 6. Front end (`web/src/`)
 

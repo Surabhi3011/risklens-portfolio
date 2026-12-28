@@ -1,3 +1,5 @@
+import { brand } from '../config/brand';
+import { ILLUSTRATIVE_NOTE } from '../config/legal';
 import type { CommercialSource } from '../state/commercialStore';
 import styles from './ConfirmBanner.module.css';
 
@@ -6,17 +8,25 @@ interface ConfirmBannerProps {
   total: number;
   toConfirm: number;
   onConfirm: () => void;
+  onBackToSample: () => void;
 }
 
 /** What is being shown, and how many buildings still need their certificate confirmed. */
-export function ConfirmBanner({ source, total, toConfirm, onConfirm }: ConfirmBannerProps) {
+export function ConfirmBanner({ source, total, toConfirm, onConfirm, onBackToSample }: ConfirmBannerProps) {
   return (
     <section className={styles.banner} aria-label="Portfolio shown">
       <p className={styles.text}>
-        {source.kind === 'upload' && (
+        {source.kind === 'sample' ? (
+          <>
+            <strong>{brand.sampleOwner}</strong>. {ILLUSTRATIVE_NOTE}
+          </>
+        ) : (
           <>
             <strong>{source.fileName}</strong>. Your file is processed in your browser and is not uploaded to us.
-            {source.skippedResidential > 0 && ` ${String(source.skippedResidential)} residential rows were skipped.`}
+            {source.skippedResidential > 0 && ` ${String(source.skippedResidential)} residential rows were skipped.`}{' '}
+            <button type="button" className={styles.back} onClick={onBackToSample}>
+              Back to the sample
+            </button>
           </>
         )}
       </p>

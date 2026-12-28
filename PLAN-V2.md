@@ -141,12 +141,12 @@ All hard rules in `CLAUDE.md` stay: open data only, no backend, no published add
 - *Done when:* a 25-row file with postcodes only can be matched, scored and exported.
 
 **B3. The commercial dashboard**
-- [ ] Make commercial the default view. Keep the V1 portfolio behind a "Residential demo" switch and at `?view=residential`.
-- [ ] New sample: 24 large commercial buildings from real certificates, mixed across statuses and at least 8 local authorities. Fictional owner, "Northgate Estates (sample)".
-- [ ] Five KPIs: buildings reviewed, exposed to 2031, **annual rent exposed**, certificates expiring before 2031, buildings needing confirmation.
-- [ ] Main visual: a **2027-2031 timeline** with one row per building, showing lease end, EPC expiry and the 2031 line. This is the screenshot for LinkedIn and emails.
-- [ ] Priority list with the reason in words, e.g. "Band D, lease ends 2028, £420k rent". Sort by status, then lease end, then rent. No hidden score.
-- [ ] Budget panel: the user enters low and high £/m². Until then it says "Enter your surveyor's rate".
+- [x] Make commercial the default view. Keep the V1 portfolio behind a "Residential demo" switch and at `?view=residential`.
+- [x] New sample: 24 large commercial buildings from real certificates, mixed across statuses and at least 8 local authorities. Fictional owner, "Northgate Estates (sample)".
+- [x] Five KPIs: buildings reviewed, exposed to 2031, **annual rent exposed**, certificates expiring before 2031, buildings needing confirmation.
+- [x] Main visual: a **2027-2031 timeline** with one row per building, showing lease end, EPC expiry and the 2031 line. This is the screenshot for LinkedIn and emails.
+- [x] Priority list with the reason in words, e.g. "Band D, lease ends 2028, £420k rent". Sort by status, then lease end, then rent. No hidden score.
+- [x] Budget panel: the user enters low and high £/m². Until then it says "Enter your surveyor's rate".
 - *Done when:* a visitor can answer "how many, how much rent, which first?" without scrolling on a laptop.
 
 **B4. The paid report** (`lib/reportPdf.ts`)

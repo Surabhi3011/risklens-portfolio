@@ -1,22 +1,26 @@
-import { ListOrdered } from 'lucide-react';
+import { CalendarRange, Calculator, ListOrdered } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import styles from './App.module.css';
+import { BudgetPanel } from './components/BudgetPanel';
 import { BuildingDialog } from './components/BuildingDialog';
 import { ConfirmBanner } from './components/ConfirmBanner';
+import { ExposureKpis } from './components/ExposureKpis';
+import { ExposureTimeline } from './components/ExposureTimeline';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { PanelHeader } from './components/PanelHeader';
 import { PriorityList } from './components/PriorityList';
+import { RuleNote } from './components/RuleNote';
 import { UploadDialog } from './components/UploadDialog';
 import { buildExposureCsv } from './lib/commercialCsv';
 import { needsConfirming } from './lib/commercialMatch';
 import { downloadText, exportFileName } from './lib/exportCsv';
-import { reviewPortfolio } from './lib/exposurePortfolio';
+import { priorityList, reviewPortfolio } from './lib/exposurePortfolio';
 import type { PortfolioRow } from './lib/validateUpload';
 import { useCommercialStore } from './state/commercialStore';
 
 export default function CommercialApp({ onSwitchView }: { onSwitchView: () => void }) {
-  const { error, rules, assets, source, selectedId, init, select, choose, showUpload } = useCommercialStore();
+  const { error, rules, assets, source, selectedId, rates, init, select, choose, showUpload, showSample, setRates } = useCommercialStore();
   const [uploadOpen, setUploadOpen] = useState(false);
 
   useEffect(() => {
@@ -79,11 +83,35 @@ export default function CommercialApp({ onSwitchView }: { onSwitchView: () => vo
         )}
         {rules && (
           <>
-            <ConfirmBanner source={source} total={assets.length} toConfirm={toConfirm.length} onConfirm={nextToConfirm} />
-            <section className={styles.panel} aria-label="Priority list" id="priority-list" tabIndex={-1}>
-              <PanelHeader icon={ListOrdered} title="Buildings" subtitle="By status, then lease end, then rent" />
-              <PriorityList items={reviewed} onSelect={select} />
-            </section>
+            <ConfirmBanner
+              source={source}
+              total={assets.length}
+              toConfirm={toConfirm.length}
+              onConfirm={nextToConfirm}
+              onBackToSample={showSample}
+            />
+            <ExposureKpis reviewed={reviewed} illustrative={illustrative} />
+            <div className={`${styles.grid} ${styles.gridWide}`}>
+              <div className={styles.side}>
+                <section className={styles.panel} aria-label="Timeline">
+                  <PanelHeader
+                    icon={CalendarRange}
+                    title="Timeline, 2027 to 2031"
+                    subtitle={illustrative ? 'Lease ends are illustrative; EPC dates are real' : 'Lease ends and EPC expiry against the proposed rule'}
+                  />
+                  <ExposureTimeline reviewed={reviewed} rules={rules} onSelect={select} />
+                </section>
+                <section className={styles.panel} aria-label="Budget">
+                  <PanelHeader icon={Calculator} title="Upgrade budget" subtitle="From your own rate" />
+                  <BudgetPanel reviewed={reviewed} rates={rates} onChange={setRates} />
+                </section>
+              </div>
+              <section className={styles.panel} aria-label="Priority list" id="priority-list" tabIndex={-1}>
+                <PanelHeader icon={ListOrdered} title="Which first" subtitle="By status, then lease end, then rent" />
+                <PriorityList items={priorityList(reviewed)} onSelect={select} />
+              </section>
+            </div>
+            <RuleNote />
           </>
         )}
       </main>

@@ -8,6 +8,21 @@ export const DISCLAIMER =
   'individual properties. Upgrade costs are indicative. The 2031 non-domestic EPC B requirement is announced, ' +
   'subject to legislation.';
 
+/** The meaning is fixed by PLAN-V2.md section 2. Use this text wherever the proposed rule is described. */
+export const PROPOSED_RULE = [
+  'The government intends that, from 2031, privately rented non-domestic buildings over 1,000 m² in England and Wales ' +
+    'reach EPC B where cost-effective. It is not law yet: it needs secondary legislation.',
+  'The 7-year payback test and existing exemptions stay. Smaller buildings stay at EPC E, with no set date for more.',
+  'The government has not said whether 1,000 m² is measured per building, per unit or per certificate.',
+] as const;
+
+export const PROPOSED_RULE_SOURCE = 'GOV.UK interim response, 18 June 2026';
+export const PROPOSED_RULE_URL =
+  'https://www.gov.uk/government/consultations/non-domestic-private-rented-sector-minimum-energy-efficiency-standards-epc-b-implementation/outcome/minimum-energy-efficiency-standards-mees-in-the-non-domestic-private-rented-sector-interim-response';
+
+export const ILLUSTRATIVE_NOTE =
+  'Illustrative sample. The certificates are real; the owner, building names, building areas, rents and leases are made up.';
+
 export const ATTRIBUTION =
   'Contains public sector information licensed under the Open Government Licence v3.0, including EPC ' +
   'data (MHCLG), Environment Agency flood data, UK House Price Index (HM Land Registry, ONS) and OS ' +
