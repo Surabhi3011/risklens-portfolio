@@ -161,11 +161,11 @@ All hard rules in `CLAUDE.md` stay: open data only, no backend, no published add
 ### Block C: Tuesday evening
 
 **C1. Verify**
-- [ ] Check 20 random large certificates outside the four demo areas against the public register: band, area, date and expiry.
-- [ ] Recalculate the sample's KPIs independently in Python and compare them with the screen and the PDF.
-- [ ] Test: blank rent, expired EPC, exactly 1,000 m², duplicate rows, unknown postcode, Welsh postcode, 500 rows.
-- [ ] Check at 375 px and on a laptop, using only the keyboard for the main flow.
-- [ ] Search the build for street addresses and for the banned words in section 3.
+- [x] Check 20 random large certificates outside the four demo areas against the public register: band, area, date and expiry.
+- [x] Recalculate the sample's KPIs independently in Python and compare them with the screen and the PDF.
+- [x] Test: blank rent, expired EPC, exactly 1,000 m², duplicate rows, unknown postcode, Welsh postcode, 500 rows.
+- [x] Check at 375 px and on a laptop, using only the keyboard for the main flow.
+- [x] Search the build for street addresses and for the banned words in section 3.
 
 **C2. Launch**
 - [ ] Add a short panel: what you get, how it works, who it is for, limitations, and one button: "Request a sample for one of your buildings" (email link, no backend).

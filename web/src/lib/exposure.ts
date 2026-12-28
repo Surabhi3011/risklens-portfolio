@@ -1,7 +1,7 @@
 // Exposure of commercial buildings to the proposed 2031 EPC B rule (PLAN-V2.md B1). Separate from the V1 risk score.
 // Thresholds, bands and dates come from rules.json.
 import type { CommercialRec, Exposure, ExposureInput, ExposureStatus, PaybackType, Rule, Rules } from '../types';
-import { bandFails, isExpired, shiftYears } from './scoring';
+import { bandFails, expiryDate, isExpired } from './scoring';
 
 type ProposedRule = Rule & { floor_area_over_m2: number; deadline: string };
 
@@ -20,9 +20,9 @@ function currentMinimum(rules: Rules): Rule {
   return rule;
 }
 
-/** Last day a certificate is valid. A certificate lodged exactly epc_valid_years before as_of still counts as valid. */
+/** Last day a certificate is valid. */
 export function certificateExpiry(lodgementDate: string, rules: Rules): string {
-  return shiftYears(lodgementDate, rules.data_quality.epc_valid_years);
+  return expiryDate(lodgementDate, rules.data_quality.epc_valid_years);
 }
 
 /** One status per asset. The order of the checks matters and follows the table in PLAN-V2.md B1. */

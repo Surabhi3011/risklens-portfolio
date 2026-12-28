@@ -37,7 +37,7 @@ export function ComplianceTimeline({ assets, rules }: ComplianceTimelineProps) {
       series: [
         {
           type: 'bar',
-          name: 'Non-compliant assets',
+          name: 'Short of the required EPC',
           barMaxWidth: 48,
           data: milestones.map((m) => ({
             value: m.count,
@@ -56,10 +56,10 @@ export function ComplianceTimeline({ assets, rules }: ComplianceTimelineProps) {
   return (
     <figure className={styles.figure}>
       <figcaption className={styles.caption}>
-        <span className={styles.title}>Non-compliant assets over time</span>
+        <span className={styles.title}>Assets short of the required EPC over time</span>
         <span className={styles.sub}>Based on current EPCs · 2031 non-domestic B rule announced, subject to legislation</span>
       </figcaption>
-      <div role="img" aria-label={`Bar chart of non-compliant assets by milestone. ${summary}.`}>
+      <div role="img" aria-label={`Bar chart of assets short of the required EPC by milestone. ${summary}.`}>
         <ReactEChartsCore echarts={echarts} option={option} notMerge style={{ height: 200, width: '100%' }} />
       </div>
     </figure>

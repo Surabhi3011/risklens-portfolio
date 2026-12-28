@@ -75,8 +75,8 @@ def main() -> None:
     valid, old = pool[~expired[pool.index]], pool[expired[pool.index]]
     small = small_certificates(cfg, {a["la_code"]: a["la_name"] for a in areas})
     small = small[small["band_current"].isin(list("CDE")) & (small["recs"].str.len() > 0)]
-    # A certificate lodged by the end of 2020 expires before 2031.
-    early = valid["lodgement_date"] < "2021-01-01"
+    # A certificate lodged by 1 January 2021 expires before 2031.
+    early = valid["lodgement_date"] <= "2021-01-01"
     cde = valid["band_current"].isin(list("CDE"))
 
     picks: list[tuple[pd.Series, str, str]] = []  # certificate, building name, kind

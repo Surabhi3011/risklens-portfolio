@@ -23,7 +23,7 @@ import type { PortfolioRow } from './lib/validateUpload';
 import { useCommercialStore } from './state/commercialStore';
 
 export default function CommercialApp({ onSwitchView }: { onSwitchView: () => void }) {
-  const { error, rules, assets, source, selectedId, rates, init, select, choose, showUpload, showSample, setRates } = useCommercialStore();
+  const { error, rules: dataRules, assets, source, selectedId, rates, init, select, choose, showUpload, showSample, setRates } = useCommercialStore();
   const [uploadOpen, setUploadOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
 
@@ -41,10 +41,15 @@ export default function CommercialApp({ onSwitchView }: { onSwitchView: () => vo
       });
   }, [uploadOpen]);
 
+  const illustrative = source.kind === 'sample';
+  // Judge a client's certificates as of today, not the data date. The sample keeps the data date, to match its published PDF.
+  const rules = useMemo(
+    () => (dataRules && !illustrative ? { ...dataRules, as_of: new Date().toLocaleDateString('en-CA') } : dataRules),
+    [dataRules, illustrative],
+  );
   const reviewed = useMemo(() => (rules ? reviewPortfolio(assets, rules) : []), [assets, rules]);
   const toConfirm = useMemo(() => assets.filter(needsConfirming), [assets]);
   const selected = reviewed.find((r) => r.asset.asset_id === selectedId) ?? null;
-  const illustrative = source.kind === 'sample';
 
   // The next building to confirm after the open one, in file order, wrapping round.
   const nextToConfirm = (): void => {
@@ -64,10 +69,10 @@ export default function CommercialApp({ onSwitchView }: { onSwitchView: () => vo
   };
 
   const buildReport = async (settings: ReportSettings): Promise<void> => {
-    if (!rules) return;
+    if (!rules || !dataRules) return;
     const { buildReportPdf } = await import('./lib/reportPdf');
     const generated = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD in local time
-    const doc = buildReportPdf({ reviewed, rules, rates, settings, illustrative, generated });
+    const doc = buildReportPdf({ reviewed, rules, rates, settings, illustrative, generated, dataDate: dataRules.as_of });
     downloadBlob(doc.output('blob'), exportFileName('2031_report', 'pdf'));
   };
 
@@ -94,12 +99,11 @@ export default function CommercialApp({ onSwitchView }: { onSwitchView: () => vo
             Could not load the data: {error}
           </p>
         )}
-        {rules && (
+        {rules && dataRules && (
           <>
             <ConfirmBanner
               source={source}
-              asOf={rules.as_of}
-              total={assets.length}
+              asOf={dataRules.as_of}
               toConfirm={toConfirm.length}
               onConfirm={nextToConfirm}
               onBackToSample={showSample}

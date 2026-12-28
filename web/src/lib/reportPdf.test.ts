@@ -20,6 +20,7 @@ const build = (assets: readonly CommercialAsset[], illustrative = false) =>
     settings: DEFAULT_SETTINGS,
     illustrative,
     generated: '2026-12-29',
+    dataDate: rules.as_of,
   });
 
 describe('buildReportPdf', () => {
@@ -51,6 +52,6 @@ describe('parseSettings', () => {
   it('drops anything unexpected in storage', () => {
     expect(parseSettings(null)).toEqual(DEFAULT_SETTINGS);
     expect(parseSettings('not json')).toEqual(DEFAULT_SETTINGS);
-    expect(parseSettings('{"clientName":"Acme","accent":"red","logo":"https://x/y.png"}')).toEqual({ ...DEFAULT_SETTINGS, clientName: 'Acme' });
+    expect(parseSettings('{"clientName":"Acme","accent":"red","logo":"https://x/y.png"}')).toEqual(DEFAULT_SETTINGS);
   });
 });

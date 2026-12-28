@@ -49,7 +49,10 @@ const PORTFOLIO = [
   asset('good', { certificate: cert({ band_current: 'A' }) }),
   asset('owner', { tenure: 'owner_occupied' }),
 ];
-const reviewed = reviewPortfolio(PORTFOLIO, rules);
+const reviewed = reviewPortfolio(
+  PORTFOLIO.map((a) => ({ ...a, certificate: a.certificate && { ...a.certificate, certificate_number: `cert-${a.asset_id}` } })),
+  rules,
+);
 
 describe('priority list', () => {
   it('sorts by status, then lease end, then rent, and leaves out buildings that need nothing', () => {
@@ -95,9 +98,20 @@ describe('budgetRange', () => {
   });
 });
 
+describe('one certificate used for two buildings', () => {
+  const pair = reviewPortfolio([asset('a'), asset('b'), asset('c', { certificate: cert({ certificate_number: 'other' }) })], rules);
+
+  it('counts its floor area once and asks about it', () => {
+    expect(budgetRange(pair, { low: null, high: null }).areaM2).toBe(4000);
+    expect(pair.map((r) => r.sharedWith)).toEqual([['b'], ['a'], []]);
+    expect(pair[0] && openQuestions(pair[0], rules)).toEqual(['The same certificate is used for b. Is this one building or two?']);
+    expect(pair[0] && reasonText(pair[0])).toMatch(/certificate shared with another building$/);
+  });
+});
+
 describe('openQuestions', () => {
   const questions = (over: Partial<CommercialAsset>): string[] =>
-    reviewPortfolio([asset('x', over)], rules).flatMap((r) => openQuestions(r));
+    reviewPortfolio([asset('x', over)], rules).flatMap((r) => openQuestions(r, rules));
 
   it('asks nothing when the facts are complete', () => {
     expect(questions({})).toEqual([]);
@@ -105,9 +119,10 @@ describe('openQuestions', () => {
 
   it('asks for whatever would change or complete the result', () => {
     expect(questions({ certificate: null, candidates: [cert(), cert()] })).toEqual([
-      'Which of the 2 certificates at LS1 1AA is this building?',
+      'Which of the 2 possible certificates is this building?',
     ]);
-    expect(questions({ certificate: null, candidates: [cert()], none_match: true })[0]).toMatch(/^No certificate over 1,000 m² was found/);
+    expect(questions({ certificate: null, candidates: [cert()], none_match: true })[0]).toMatch(/^None of the 1 possible certificate was confirmed/);
+    expect(questions({ certificate: null })[0]).toMatch(/^No certificate over 1,000 m² was found/);
     expect(questions({ certificate: cert({ lodgement_date: '2014-05-01' }) })[0]).toMatch(/^Is there a newer EPC/);
     expect(questions({ certificate: cert({ floor_area_m2: 600 }) })[0]).toMatch(/^What is the floor area of the whole building/);
     expect(questions({ building_area_m2: 900 })[0]).toBe(
@@ -153,10 +168,10 @@ describe('buildExposureCsv', () => {
     expect(rows.find((r) => r.asset_id === 'first')).toMatchObject({
       exposure_status: 'Exposed 2031',
       matched_by: 'UPRN',
-      certificate_expiry: '2033-06-01',
+      certificate_expiry: '2033-05-31',
       lease_ends_before_2031: 'true',
       recommendations_short_payback: '1',
-      register_link: 'https://find-energy-certificate.service.gov.uk/energy-certificate/1111-2222-3333-4444-5555',
+      register_link: 'https://find-energy-certificate.service.gov.uk/energy-certificate/cert-first',
       rent_and_lease_basis: 'Supplied by client',
     });
   });

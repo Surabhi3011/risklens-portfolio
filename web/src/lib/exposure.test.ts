@@ -99,13 +99,18 @@ describe('area boundary', () => {
 });
 
 describe('expiry boundary (as_of 2026-11-09)', () => {
-  it('a certificate lodged exactly ten years earlier is still valid; one day more is not', () => {
-    expect(status({ certificate: cert({ lodgement_date: '2016-11-09' }) })).toBe('exposed_2031');
-    expect(status({ certificate: cert({ lodgement_date: '2016-11-08' }) })).toBe('no_valid_epc');
+  it('a certificate expires the day before its tenth anniversary', () => {
+    expect(status({ certificate: cert({ lodgement_date: '2016-11-10' }) })).toBe('exposed_2031');
+    expect(status({ certificate: cert({ lodgement_date: '2016-11-09' }) })).toBe('no_valid_epc');
   });
 
-  it('works out the expiry date', () => {
-    expect(certificateExpiry('2020-02-29', rules)).toBe('2030-02-28');
+  it.each([
+    ['2010-07-05', '2020-07-04'],
+    ['2016-02-29', '2026-02-28'],
+    ['2016-03-01', '2026-02-28'],
+    ['2018-03-01', '2028-02-29'],
+  ])('lodged %s expires %s, as on the EPC register (checked 28 December 2026)', (lodged, expiry) => {
+    expect(certificateExpiry(lodged, rules)).toBe(expiry);
   });
 });
 
@@ -113,8 +118,8 @@ describe('flags', () => {
   const flags = (over: Partial<ExposureInput>) => assessExposure(input(over), rules);
 
   it('certificate expires before 2031', () => {
-    expect(flags({ certificate: cert({ lodgement_date: '2020-12-31' }) }).certificate_expires_before_2031).toBe(true);
-    expect(flags({ certificate: cert({ lodgement_date: '2021-01-01' }) }).certificate_expires_before_2031).toBe(false);
+    expect(flags({ certificate: cert({ lodgement_date: '2021-01-01' }) }).certificate_expires_before_2031).toBe(true);
+    expect(flags({ certificate: cert({ lodgement_date: '2021-01-02' }) }).certificate_expires_before_2031).toBe(false);
   });
 
   it('is unknown, not false, without a valid certificate', () => {

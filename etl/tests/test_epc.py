@@ -1,6 +1,7 @@
 import pandas as pd
 import pytest
 
+from risklens_etl.scoring import expiry_date
 from risklens_etl.epc import (
     WITHHELD_TEXT,
     forbidden_columns,
@@ -52,8 +53,25 @@ def test_normalise_tenure() -> None:
 
 def test_is_expired_boundary() -> None:
     as_of = pd.Timestamp("2026-11-09")
-    dates = pd.Series(pd.to_datetime(["2016-11-08", "2016-11-09", "2020-01-01", None]))
+    dates = pd.Series(pd.to_datetime(["2016-11-09", "2016-11-10", "2020-01-01", None]))
     assert is_expired(dates, as_of).tolist() == [True, False, False, True]
+
+
+@pytest.mark.parametrize(("lodged", "expiry"), [  # checked against the EPC register, 28 December 2026
+    ("2010-07-05", "2020-07-04"), ("2016-02-29", "2026-02-28"), ("2016-03-01", "2026-02-28"), ("2018-03-01", "2028-02-29"),
+])
+def test_expiry_matches_the_register(lodged: str, expiry: str) -> None:
+    assert expiry_date(lodged, 10) == expiry
+    last_day = pd.Timestamp(expiry)
+    dates = pd.Series([pd.Timestamp(lodged)])
+    assert [is_expired(dates, last_day + pd.Timedelta(days=n)).item() for n in (0, 1)] == [False, True]
+
+
+def test_withhold_recommendation_named_in_config() -> None:
+    recs = pd.DataFrame({"lmk_key": ["a", "a"], "improvement_item": ["1", "2"], "summary": ["Fit LEDs", "Big Hall is cold"],
+                         "payback_type": ["SHORT", "SHORT"]})
+    out = recs_by_certificate(recs, {"SHORT": "short"}, {"a": 2})
+    assert [r["text"] for r in out["a"]] == ["Fit LEDs", WITHHELD_TEXT]
 
 
 def test_latest_per_key_keeps_newest_and_drops_null_keys() -> None:

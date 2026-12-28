@@ -74,8 +74,8 @@ def load_recs(zf: zipfile.ZipFile, nd: dict[str, Any], keep: set[str]) -> pd.Ser
     recs = pd.concat(parts, ignore_index=True)
     log.info("recommendations for large certificates: %d; raw payback_type values: %s",
              len(recs), recs["payback_type"].value_counts(dropna=False).to_dict())
-    out = recs_by_certificate(recs, nd["payback_types"])
-    log.info("recommendation texts withheld because they contain an address: %d",
+    out = recs_by_certificate(recs, nd["payback_types"], nd["withhold_recommendations"])
+    log.info("recommendation texts withheld because they could identify a person or address: %d",
              sum(r["text"] == WITHHELD_TEXT for rows in out for r in rows))
     return out
 

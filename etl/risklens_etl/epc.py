@@ -9,12 +9,12 @@ from typing import Any
 
 import pandas as pd
 
-from risklens_etl.checks import address_like
+from risklens_etl.checks import identifying_text
 
 VALID_BANDS = frozenset("ABCDEFG")
 EPC_VALIDITY_YEARS = 10
 PLACEHOLDER_TEXT = "Insert Recommendation here"  # template text left in by the assessor, not a recommendation
-WITHHELD_TEXT = "[Text withheld: it contained an address]"
+WITHHELD_TEXT = "[Text withheld: it could identify a person or address]"
 
 # Numbers like 1,200 or 350.50. Currency symbols vary and are often mojibake (Â£, ?, ￡), so they're ignored.
 _NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
@@ -71,9 +71,10 @@ def normalise_tenure(value: object) -> str | None:
 
 
 def is_expired(lodgement: pd.Series, as_of: pd.Timestamp) -> pd.Series:
-    """True when the certificate is more than 10 years old at as_of. A missing date counts as expired."""
-    cutoff = as_of - pd.DateOffset(years=EPC_VALIDITY_YEARS)
-    return lodgement.isna() | (lodgement < cutoff)
+    """True when the last valid day is before as_of (scoring.expiry_date, vectorised). A missing date counts as expired."""
+    month_start = lodgement - pd.to_timedelta(lodgement.dt.day - 1, unit="D")
+    expiry = month_start + pd.DateOffset(years=EPC_VALIDITY_YEARS) + pd.to_timedelta(lodgement.dt.day - 2, unit="D")
+    return lodgement.isna() | (expiry < as_of)
 
 
 def latest_per_key(df: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
@@ -99,10 +100,16 @@ def most_common_label(df: pd.DataFrame, code: str, label: str) -> pd.Series:
     return df.groupby(code)[label].agg(lambda s: s.mode().iloc[0] if s.notna().any() else None).dropna()
 
 
-def recs_by_certificate(recs: pd.DataFrame, payback_types: Mapping[str, str]) -> pd.Series:
+def withhold_identifying(text: pd.Series) -> pd.Series:
+    """Assessors sometimes type an address, phone number or email into the free text. Replace any such text."""
+    return text.mask(text.map(lambda t: isinstance(t, str) and bool(identifying_text(t))), WITHHELD_TEXT)
+
+
+def recs_by_certificate(recs: pd.DataFrame, payback_types: Mapping[str, str],
+                        withhold: Mapping[str, int] | None = None) -> pd.Series:
     """One list of {item, text, payback_type} per lmk_key, ordered by item. Unknown payback values raise.
 
-    Assessors sometimes type an address into the free text, so any text that looks like one is withheld.
+    withhold: certificate -> item whose text names the building (found by hand, see epc_columns.yaml).
     """
     unknown = set(recs["payback_type"].unique()) - set(payback_types)
     if unknown:
@@ -112,9 +119,10 @@ def recs_by_certificate(recs: pd.DataFrame, payback_types: Mapping[str, str]) ->
     df = pd.DataFrame({
         "lmk_key": recs["lmk_key"],
         "item": pd.to_numeric(recs["improvement_item"]).astype(int),
-        "text": text.mask(text.map(lambda t: bool(address_like(t))), WITHHELD_TEXT),
+        "text": withhold_identifying(text),
         "payback_type": recs["payback_type"].map(payback_types),
     }).sort_values(["lmk_key", "item"])
+    df.loc[df["lmk_key"].map(withhold or {}) == df["item"], "text"] = WITHHELD_TEXT
     rows: dict[str, list[dict[str, Any]]] = {}
     for key, item, txt, payback in df.itertuples(index=False):
         rows.setdefault(key, []).append({"item": item, "text": txt, "payback_type": payback})

@@ -1,92 +1,72 @@
 [
  {
   "asset_id": "NG-01",
-  "asset_name": "Industrial unit, Amber Valley",
-  "uprn": "200000383290",
-  "postcode": "DE5 3BZ",
+  "asset_name": "Industrial unit, Bolton",
+  "uprn": "10001249160",
+  "postcode": "BL3 2RD",
   "tenure": "rented",
   "building_area_m2": null,
-  "annual_rent_gbp": 145000,
+  "annual_rent_gbp": 95000,
   "lease_end": "2029-12-24",
   "certificate": {
-   "certificate_number": "2667-4372-8496-4646-9220",
-   "uprn": "200000383290",
-   "postcode": "DE5 3BZ",
-   "la_name": "Amber Valley",
-   "band_current": "F",
-   "score_current": 132,
-   "floor_area_m2": 1583,
-   "lodgement_date": "2024-05-16",
-   "property_type": "General Industrial and Special Industrial Groups",
+   "certificate_number": "2246-3022-0000-0903-3925",
+   "uprn": "10001249160",
+   "postcode": "BL3 2RD",
+   "la_name": "Bolton",
+   "band_current": "G",
+   "score_current": 278,
+   "floor_area_m2": 1024,
+   "lodgement_date": "2020-03-11",
+   "property_type": "B2 to B7 General Industrial and Special Industrial Groups",
    "recs": [
     {
      "item": 1,
-     "text": "Consider switching from oil or LPG to natural gas.",
+     "text": "Carry out a pressure test, identify and treat identified air leakage. Enter result in EPC calculation.",
      "payback_type": "short"
     },
     {
      "item": 2,
-     "text": "In some spaces, the solar gain limit defined in the NCM is exceeded, which might cause overheating. Consider solar control measures such as the application of reflective coating or shading devices to windows.",
+     "text": "Some loft spaces are poorly insulated - install/improve insulation.",
      "payback_type": "short"
     },
     {
      "item": 3,
-     "text": "Consider replacing T8 lamps with retrofit T5 conversion kit.",
+     "text": "Some solid walls are poorly insulated - introduce or improve internal wall insulation.",
      "payback_type": "short"
     },
     {
      "item": 4,
-     "text": "Add time control to heating system.",
+     "text": "Some walls have uninsulated cavities - introduce cavity wall insulation.",
      "payback_type": "short"
     },
     {
      "item": 5,
-     "text": "Consider replacing heating boiler plant with high efficiency type.",
-     "payback_type": "medium"
+     "text": "Replace tungsten GLS lamps with CFLs: Payback period dependent on hours of use.",
+     "payback_type": "short"
     },
     {
      "item": 6,
-     "text": "Add optimum start/stop to the heating system.",
-     "payback_type": "medium"
+     "text": "Install more efficient water heater.",
+     "payback_type": "long"
     },
     {
      "item": 7,
-     "text": "The default heat generator efficiency is chosen. It is recommended that the heat generator system be investigated to gain an understanding of its efficiency and possible improvements.",
-     "payback_type": "medium"
+     "text": "Consider installing building mounted wind turbine(s).",
+     "payback_type": "long"
     },
     {
      "item": 8,
-     "text": "Introduce HF (high frequency) ballasts for fluorescent tubes: Reduced number of fittings required.",
-     "payback_type": "medium"
+     "text": "Consider replacing HWS with point of use system.",
+     "payback_type": "long"
     },
     {
      "item": 9,
-     "text": "Some walls have uninsulated cavities - introduce cavity wall insulation.",
-     "payback_type": "medium"
+     "text": "Consider installing solar water heating.",
+     "payback_type": "long"
     },
     {
      "item": 10,
-     "text": "Some windows have high U-values - consider installing secondary glazing.",
-     "payback_type": "long"
-    },
-    {
-     "item": 11,
-     "text": "Add local temperature control to the heating system.",
-     "payback_type": "long"
-    },
-    {
-     "item": 12,
-     "text": "Add weather compensation controls to heating system.",
-     "payback_type": "long"
-    },
-    {
-     "item": 13,
-     "text": "Add local time control to heating system.",
-     "payback_type": "long"
-    },
-    {
-     "item": 14,
-     "text": "Some solid walls are poorly insulated - introduce or improve internal wall insulation.",
+     "text": "Consider installing PV.",
      "payback_type": "long"
     }
    ]
@@ -96,67 +76,42 @@
  },
  {
   "asset_id": "NG-02",
-  "asset_name": "Hotel, Newcastle upon Tyne",
-  "uprn": "4510730269",
-  "postcode": "NE3 5EH",
+  "asset_name": "Hotel, Kensington and Chelsea",
+  "uprn": "217038844",
+  "postcode": "W8 7QU",
   "tenure": "rented",
   "building_area_m2": null,
-  "annual_rent_gbp": 220000,
+  "annual_rent_gbp": 190000,
   "lease_end": "2034-03-24",
   "certificate": {
-   "certificate_number": "8219-6070-0298-2518-6269",
-   "uprn": "4510730269",
-   "postcode": "NE3 5EH",
-   "la_name": "Newcastle upon Tyne",
+   "certificate_number": "8026-6137-4934-3231-4086",
+   "uprn": "217038844",
+   "postcode": "W8 7QU",
+   "la_name": "Kensington and Chelsea",
    "band_current": "C",
-   "score_current": 58,
-   "floor_area_m2": 1422,
-   "lodgement_date": "2021-02-08",
-   "property_type": "C1 Hotels",
+   "score_current": 56,
+   "floor_area_m2": 1219,
+   "lodgement_date": "2024-03-04",
+   "property_type": "Hotels",
    "recs": [
     {
      "item": 1,
-     "text": "Install more efficient water heater.",
-     "payback_type": "short"
-    },
-    {
-     "item": 2,
-     "text": "Add time control to HWS secondary circulation.",
-     "payback_type": "short"
-    },
-    {
-     "item": 3,
-     "text": "Add optimum start/stop to the heating system.",
-     "payback_type": "short"
-    },
-    {
-     "item": 4,
-     "text": "Add weather compensation controls to heating system.",
-     "payback_type": "medium"
-    },
-    {
-     "item": 5,
-     "text": "Some solid walls are poorly insulated - introduce or improve internal wall insulation.",
-     "payback_type": "medium"
-    },
-    {
-     "item": 6,
      "text": "Consider installing an air source heat pump.",
      "payback_type": "medium"
     },
     {
-     "item": 7,
+     "item": 2,
      "text": "Consider installing solar water heating.",
      "payback_type": "long"
     },
     {
-     "item": 8,
+     "item": 3,
      "text": "Consider installing PV.",
      "payback_type": "long"
     },
     {
-     "item": 9,
-     "text": "Consider replacing existing fluorescent lighting with equivalent LED luminaires",
+     "item": 4,
+     "text": "Consider replacing remaining halogen, fluorescent T8 and CFL lighting with low energy LEDs.",
      "payback_type": "other"
     }
    ]
@@ -166,63 +121,83 @@
  },
  {
   "asset_id": "NG-03",
-  "asset_name": "Industrial unit, Mid Devon",
-  "uprn": "100041034118",
-  "postcode": "EX17 1HN",
+  "asset_name": "Industrial unit, Wiltshire",
+  "uprn": "10096750008",
+  "postcode": "SN15 1GG",
   "tenure": "rented",
   "building_area_m2": null,
-  "annual_rent_gbp": 120000,
+  "annual_rent_gbp": 160000,
   "lease_end": "2029-09-28",
   "certificate": {
-   "certificate_number": "0970-3982-0392-1190-6054",
-   "uprn": "100041034118",
-   "postcode": "EX17 1HN",
-   "la_name": "Mid Devon",
-   "band_current": "D",
-   "score_current": 82,
-   "floor_area_m2": 1747,
-   "lodgement_date": "2012-08-03",
+   "certificate_number": "0960-6981-0312-3881-9030",
+   "uprn": "10096750008",
+   "postcode": "SN15 1GG",
+   "la_name": "Wiltshire",
+   "band_current": "E",
+   "score_current": 107,
+   "floor_area_m2": 2296,
+   "lodgement_date": "2012-06-26",
    "property_type": "B2 to B7 General Industrial and Special Industrial Groups",
    "recs": [
     {
      "item": 1,
-     "text": "Consider replacing T8 lamps with retrofit T5 conversion kit.",
+     "text": "Replace 38mm diameter (T12) fluorescent tubes on failure with 26mm (T8) tubes.",
      "payback_type": "short"
     },
     {
      "item": 2,
+     "text": "In some spaces, the solar gain limit in criterion 3 of ADL2A 2010 is exceeded, which might cause overheating. Consider solar control measures such as the application of reflective coating or shading devices to windows.",
+     "payback_type": "short"
+    },
+    {
+     "item": 3,
+     "text": "Consider replacing T8 lamps with retrofit T5 conversion kit.",
+     "payback_type": "short"
+    },
+    {
+     "item": 4,
+     "text": "Introduce HF (high frequency) ballasts for fluorescent tubes: Reduced number of fittings required.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 5,
+     "text": "Add time control to heating system.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 6,
      "text": "Add optimum start/stop to the heating system.",
      "payback_type": "medium"
     },
     {
-     "item": 3,
+     "item": 7,
      "text": "The default heat generator efficiency is chosen. It is recommended that the heat generator system be investigated to gain an understanding of its efficiency and possible improvements.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 8,
+     "text": "Some windows have high U-values - consider installing secondary glazing.",
      "payback_type": "long"
     },
     {
-     "item": 4,
-     "text": "Improve insulation on HWS storage.",
+     "item": 9,
+     "text": "Add local temperature control to the heating system.",
      "payback_type": "long"
     },
     {
-     "item": 5,
+     "item": 10,
      "text": "Add weather compensation controls to heating system.",
      "payback_type": "long"
     },
     {
-     "item": 6,
-     "text": "Some loft spaces are poorly insulated - install/improve insulation.",
+     "item": 11,
+     "text": "Add local time control to heating system.",
      "payback_type": "long"
     },
     {
-     "item": 7,
+     "item": 12,
      "text": "Consider installing building mounted wind turbine(s).",
      "payback_type": "long"
-    },
-    {
-     "item": 8,
-     "text": "Consider replacing heating boiler plant with high efficiency type.",
-     "payback_type": "other"
     }
    ]
   },
@@ -231,32 +206,32 @@
  },
  {
   "asset_id": "NG-04",
-  "asset_name": "Offices, Wokingham",
-  "uprn": "14006529",
-  "postcode": "RG40 4TS",
+  "asset_name": "Offices, Brighton and Hove",
+  "uprn": "22221379",
+  "postcode": "BN41 1DG",
   "tenure": "rented",
   "building_area_m2": null,
-  "annual_rent_gbp": 500000,
+  "annual_rent_gbp": 310000,
   "lease_end": "2029-06-23",
   "certificate": {
-   "certificate_number": "3641-5732-7777-7957-7985",
-   "uprn": "14006529",
-   "postcode": "RG40 4TS",
-   "la_name": "Wokingham",
-   "band_current": "D",
-   "score_current": 80,
-   "floor_area_m2": 2491,
-   "lodgement_date": "2022-01-31",
+   "certificate_number": "3550-1024-9855-5513-6949",
+   "uprn": "22221379",
+   "postcode": "BN41 1DG",
+   "la_name": "Brighton and Hove",
+   "band_current": "E",
+   "score_current": 106,
+   "floor_area_m2": 1560,
+   "lodgement_date": "2021-03-15",
    "property_type": "B1 Offices and Workshop businesses",
    "recs": [
     {
      "item": 1,
-     "text": "In some spaces, the solar gain limit defined in the NCM is exceeded, which might cause overheating. Consider solar control measures such as the application of reflective coating or shading devices to windows.",
+     "text": "Consider replacing T8 lamps with retrofit T5 conversion kit.",
      "payback_type": "short"
     },
     {
      "item": 2,
-     "text": "Consider replacing T8 lamps with retrofit T5 conversion kit.",
+     "text": "Add time control to heating system.",
      "payback_type": "short"
     },
     {
@@ -266,27 +241,57 @@
     },
     {
      "item": 4,
-     "text": "Consider installing building mounted wind turbine(s).",
-     "payback_type": "long"
+     "text": "Add optimum start/stop to the heating system.",
+     "payback_type": "medium"
     },
     {
      "item": 5,
      "text": "The default heat generator efficiency is chosen. It is recommended that the heat generator system be investigated to gain an understanding of its efficiency and possible improvements.",
-     "payback_type": "long"
+     "payback_type": "medium"
     },
     {
      "item": 6,
-     "text": "Consider installing solar water heating.",
-     "payback_type": "long"
+     "text": "Some walls have uninsulated cavities - introduce cavity wall insulation.",
+     "payback_type": "medium"
     },
     {
      "item": 7,
-     "text": "Improve insulation on HWS storage.",
-     "payback_type": "long"
+     "text": "Some windows have high U-values - consider installing secondary glazing.",
+     "payback_type": "medium"
     },
     {
      "item": 8,
-     "text": "Some windows have high U-values - consider installing secondary glazing.",
+     "text": "Add local temperature control to the heating system.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 9,
+     "text": "Add weather compensation controls to heating system.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 10,
+     "text": "Some loft spaces are poorly insulated - install/improve insulation.",
+     "payback_type": "long"
+    },
+    {
+     "item": 11,
+     "text": "Add local time control to heating system.",
+     "payback_type": "long"
+    },
+    {
+     "item": 12,
+     "text": "Some solid walls are poorly insulated - introduce or improve internal wall insulation.",
+     "payback_type": "long"
+    },
+    {
+     "item": 13,
+     "text": "Consider replacing heating boiler plant with a condensing type.",
+     "payback_type": "long"
+    },
+    {
+     "item": 14,
+     "text": "Improve insulation on HWS storage.",
      "payback_type": "long"
     }
    ]
@@ -296,23 +301,23 @@
  },
  {
   "asset_id": "NG-05",
-  "asset_name": "Offices, Wiltshire",
-  "uprn": "10093921642",
-  "postcode": "SN15 1GE",
+  "asset_name": "Offices, Bristol, City of",
+  "uprn": "309215",
+  "postcode": "BS1 6EA",
   "tenure": "rented",
   "building_area_m2": null,
-  "annual_rent_gbp": 280000,
+  "annual_rent_gbp": 1625000,
   "lease_end": "2030-12-24",
   "certificate": {
-   "certificate_number": "5055-6929-7087-5910-6395",
-   "uprn": "10093921642",
-   "postcode": "SN15 1GE",
-   "la_name": "Wiltshire",
-   "band_current": "B",
-   "score_current": 34,
-   "floor_area_m2": 1309,
-   "lodgement_date": "2020-11-30",
-   "property_type": "B1 Offices and Workshop businesses",
+   "certificate_number": "5041-4508-0738-5643-7989",
+   "uprn": "309215",
+   "postcode": "BS1 6EA",
+   "la_name": "Bristol, City of",
+   "band_current": "A",
+   "score_current": 23,
+   "floor_area_m2": 7531,
+   "lodgement_date": "2026-07-15",
+   "property_type": "Offices and Workshop Businesses",
    "recs": [
     {
      "item": 1,
@@ -321,28 +326,13 @@
     },
     {
      "item": 2,
-     "text": "Add time control to heating system.",
-     "payback_type": "long"
-    },
-    {
-     "item": 3,
-     "text": "Add optimum start/stop to the heating system.",
-     "payback_type": "long"
-    },
-    {
-     "item": 4,
      "text": "Consider installing building mounted wind turbine(s).",
      "payback_type": "long"
     },
     {
-     "item": 5,
-     "text": "Some walls have uninsulated cavities - introduce cavity wall insulation.",
-     "payback_type": "long"
-    },
-    {
-     "item": 6,
-     "text": "Consider installing solar water heating.",
-     "payback_type": "long"
+     "item": 3,
+     "text": "When fitting out floors 3 to 6, ensure high efficiency HVAC systems are installed.",
+     "payback_type": "other"
     }
    ]
   },
@@ -351,51 +341,61 @@
  },
  {
   "asset_id": "NG-06",
-  "asset_name": "Industrial unit, Trafford",
-  "uprn": "10070462372",
-  "postcode": "M17 1QS",
+  "asset_name": "Industrial unit, South Gloucestershire",
+  "uprn": "601871",
+  "postcode": "BS34 7QS",
   "tenure": "rented",
   "building_area_m2": null,
   "annual_rent_gbp": 90000,
   "lease_end": "2032-03-24",
   "certificate": {
-   "certificate_number": "1721-7465-8598-7702-5108",
-   "uprn": "10070462372",
-   "postcode": "M17 1QS",
-   "la_name": "Trafford",
-   "band_current": "E",
-   "score_current": 101,
-   "floor_area_m2": 1058,
-   "lodgement_date": "2021-09-09",
-   "property_type": "B2 to B7 General Industrial and Special Industrial Groups",
+   "certificate_number": "1691-7532-8592-9606-3806",
+   "uprn": "601871",
+   "postcode": "BS34 7QS",
+   "la_name": "South Gloucestershire",
+   "band_current": "C",
+   "score_current": 51,
+   "floor_area_m2": 1087,
+   "lodgement_date": "2022-06-16",
+   "property_type": "General Industrial and Special Industrial Groups",
    "recs": [
     {
      "item": 1,
-     "text": "Add weather compensation controls to heating system.",
-     "payback_type": "medium"
+     "text": "Consider replacing T8 lamps with retrofit T5 conversion kit.",
+     "payback_type": "short"
     },
     {
      "item": 2,
-     "text": "Carry out a pressure test, identify and treat identified air leakage. Enter result in EPC calculation.",
-     "payback_type": "long"
+     "text": "Consider switching from gas to biomass.",
+     "payback_type": "medium"
     },
     {
      "item": 3,
-     "text": "Consider installing a ground source heat pump.",
-     "payback_type": "long"
+     "text": "Carry out a pressure test, identify and treat identified air leakage. Enter result in EPC calculation.",
+     "payback_type": "medium"
     },
     {
      "item": 4,
+     "text": "Introduce HF (high frequency) ballasts for fluorescent tubes: Reduced number of fittings required.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 5,
+     "text": "Consider installing an air source heat pump.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 6,
      "text": "Consider installing building mounted wind turbine(s).",
      "payback_type": "long"
     },
     {
-     "item": 5,
+     "item": 7,
      "text": "Consider installing solar water heating.",
      "payback_type": "long"
     },
     {
-     "item": 6,
+     "item": 8,
      "text": "Consider installing PV.",
      "payback_type": "long"
     }
@@ -589,103 +589,53 @@
  },
  {
   "asset_id": "NG-08",
-  "asset_name": "Industrial unit, West Suffolk",
-  "uprn": "10009748174",
-  "postcode": "CB9 7UU",
+  "asset_name": "Industrial unit, Kirklees",
+  "uprn": "83234359",
+  "postcode": "HD4 7DQ",
   "tenure": "rented",
   "building_area_m2": null,
-  "annual_rent_gbp": 130000,
+  "annual_rent_gbp": 115000,
   "lease_end": "2029-03-24",
   "certificate": {
-   "certificate_number": "0560-0738-6969-0090-2092",
-   "uprn": "10009748174",
-   "postcode": "CB9 7UU",
-   "la_name": "West Suffolk",
+   "certificate_number": "0560-0833-0689-3100-1096",
+   "uprn": "83234359",
+   "postcode": "HD4 7DQ",
+   "la_name": "Kirklees",
    "band_current": "C",
-   "score_current": 55,
-   "floor_area_m2": 1630,
-   "lodgement_date": "2018-11-08",
+   "score_current": 63,
+   "floor_area_m2": 1461,
+   "lodgement_date": "2017-10-08",
    "property_type": "B2 to B7 General Industrial and Special Industrial Groups",
    "recs": [
     {
      "item": 1,
-     "text": "Consider replacing T8 lamps with retrofit T5 conversion kit.",
+     "text": "Replace tungsten GLS lamps with CFLs: Payback period dependent on hours of use.",
      "payback_type": "short"
     },
     {
      "item": 2,
-     "text": "Add time control to heating system.",
-     "payback_type": "short"
+     "text": "The default heat generator efficiency is chosen. It is recommended that the heat generator system be investigated to gain an understanding of its efficiency and possible improvements.",
+     "payback_type": "long"
     },
     {
      "item": 3,
-     "text": "Add optimum start/stop to the heating system.",
-     "payback_type": "short"
+     "text": "Some windows have high U-values - consider installing secondary glazing.",
+     "payback_type": "long"
     },
     {
      "item": 4,
-     "text": "The default heat generator efficiency is chosen. It is recommended that the heat generator system be investigated to gain an understanding of its efficiency and possible improvements.",
-     "payback_type": "short"
+     "text": "Add weather compensation controls to heating system.",
+     "payback_type": "long"
     },
     {
      "item": 5,
-     "text": "Introduce HF (high frequency) ballasts for fluorescent tubes: Reduced number of fittings required.",
-     "payback_type": "short"
+     "text": "Some loft spaces are poorly insulated - install/improve insulation.",
+     "payback_type": "long"
     },
     {
      "item": 6,
-     "text": "Some windows have high U-values - consider installing secondary glazing.",
-     "payback_type": "medium"
-    },
-    {
-     "item": 7,
-     "text": "Add local temperature control to the heating system.",
-     "payback_type": "medium"
-    },
-    {
-     "item": 8,
-     "text": "Add weather compensation controls to heating system.",
-     "payback_type": "medium"
-    },
-    {
-     "item": 9,
-     "text": "Add local time control to heating system.",
-     "payback_type": "medium"
-    },
-    {
-     "item": 10,
-     "text": "Consider replacing heating boiler plant with a condensing type.",
-     "payback_type": "medium"
-    },
-    {
-     "item": 11,
-     "text": "Carry out a pressure test, identify and treat identified air leakage. Enter result in EPC calculation.",
-     "payback_type": "medium"
-    },
-    {
-     "item": 12,
-     "text": "Some glazing is poorly insulated. Replace/improve glazing and/or frames.",
-     "payback_type": "long"
-    },
-    {
-     "item": 13,
-     "text": "Improve insulation on HWS storage.",
-     "payback_type": "long"
-    },
-    {
-     "item": 14,
-     "text": "Consider installing solar water heating.",
-     "payback_type": "long"
-    },
-    {
-     "item": 15,
      "text": "Consider installing building mounted wind turbine(s).",
-     "payback_type": "other"
-    },
-    {
-     "item": 16,
-     "text": "Consider installing PV.",
-     "payback_type": "other"
+     "payback_type": "long"
     }
    ]
   },
@@ -754,63 +704,58 @@
  },
  {
   "asset_id": "NG-10",
-  "asset_name": "Offices, Derby",
-  "uprn": "100032008066",
-  "postcode": "DE23 6EH",
+  "asset_name": "Offices, Dacorum",
+  "uprn": "200004059404",
+  "postcode": "HP2 7YJ",
   "tenure": "rented",
   "building_area_m2": null,
-  "annual_rent_gbp": 280000,
+  "annual_rent_gbp": 220000,
   "lease_end": "2029-03-24",
   "certificate": {
-   "certificate_number": "9990-6977-0308-7436-0040",
-   "uprn": "100032008066",
-   "postcode": "DE23 6EH",
-   "la_name": "Derby",
-   "band_current": "E",
-   "score_current": 109,
-   "floor_area_m2": 1541,
-   "lodgement_date": "2018-11-28",
+   "certificate_number": "9946-3058-0837-0100-3725",
+   "uprn": "200004059404",
+   "postcode": "HP2 7YJ",
+   "la_name": "Dacorum",
+   "band_current": "C",
+   "score_current": 68,
+   "floor_area_m2": 1220,
+   "lodgement_date": "2017-10-25",
    "property_type": "B1 Offices and Workshop businesses",
    "recs": [
     {
      "item": 1,
-     "text": "When replacing the boiler and heating system consider heating zones within the building according to requirement as opposed to the whole.",
-     "payback_type": "other"
+     "text": "Consider replacing T8 lamps with retrofit T5 conversion kit.",
+     "payback_type": "short"
     },
     {
      "item": 2,
-     "text": "Consider installing LED lighting throughout as it is most efficient and has a short pay-back period.",
-     "payback_type": "other"
+     "text": "In some spaces, the solar gain limit defined in the NCM is exceeded, which might cause overheating. Consider solar control measures such as the application of reflective coating or shading devices to windows.",
+     "payback_type": "short"
     },
     {
      "item": 3,
-     "text": "Consider replacing heating boiler plant with high efficiency type.",
-     "payback_type": "other"
+     "text": "Add time control to heating system.",
+     "payback_type": "long"
     },
     {
      "item": 4,
-     "text": "Some walls have uninsulated cavities - introduce cavity wall insulation.",
-     "payback_type": "other"
+     "text": "Add optimum start/stop to the heating system.",
+     "payback_type": "long"
     },
     {
      "item": 5,
-     "text": "Some floors are poorly insulated - introduce and/or improve insulation. Add insulation to the exposed surfaces of floors adjacent to underground, unheated spaces or exterior.",
-     "payback_type": "other"
+     "text": "Add local temperature control to the heating system.",
+     "payback_type": "long"
     },
     {
      "item": 6,
-     "text": "Roof is poorly insulated. Install or improve insulation of roof.",
-     "payback_type": "other"
+     "text": "Add weather compensation controls to heating system.",
+     "payback_type": "long"
     },
     {
      "item": 7,
-     "text": "Consider installing solar water heating.",
-     "payback_type": "other"
-    },
-    {
-     "item": 8,
-     "text": "Consider installing PV.",
-     "payback_type": "other"
+     "text": "Add local time control to heating system.",
+     "payback_type": "long"
     }
    ]
   },
@@ -819,37 +764,52 @@
  },
  {
   "asset_id": "NG-11",
-  "asset_name": "Warehouse, Woking",
-  "uprn": "10001154366",
-  "postcode": "GU21 4NQ",
+  "asset_name": "Warehouse, Ealing",
+  "uprn": "12139077",
+  "postcode": "W3 0TH",
   "tenure": "rented",
   "building_area_m2": null,
-  "annual_rent_gbp": 170000,
+  "annual_rent_gbp": 75000,
   "lease_end": "2028-12-24",
   "certificate": {
-   "certificate_number": "4175-5132-8604-0422-5240",
-   "uprn": "10001154366",
-   "postcode": "GU21 4NQ",
-   "la_name": "Woking",
-   "band_current": "B",
-   "score_current": 43,
-   "floor_area_m2": 2509,
-   "lodgement_date": "2022-07-30",
+   "certificate_number": "9653-7602-7379-6868-4726",
+   "uprn": "12139077",
+   "postcode": "W3 0TH",
+   "la_name": "Ealing",
+   "band_current": "A",
+   "score_current": 16,
+   "floor_area_m2": 1124,
+   "lodgement_date": "2026-02-18",
    "property_type": "Storage or Distribution",
    "recs": [
     {
      "item": 1,
-     "text": "Consider installing building mounted wind turbine(s).",
-     "payback_type": "long"
+     "text": "Consider replacing T8 lamps with retrofit T5 conversion kit.",
+     "payback_type": "medium"
     },
     {
      "item": 2,
-     "text": "Consider installing solar water heating.",
+     "text": "Introduce HF (high frequency) ballasts for fluorescent tubes: Reduced number of fittings required.",
      "payback_type": "long"
     },
     {
      "item": 3,
-     "text": "Consider installing PV.",
+     "text": "Consider installing building mounted wind turbine(s).",
+     "payback_type": "long"
+    },
+    {
+     "item": 4,
+     "text": "Consider installing solar water heating.",
+     "payback_type": "long"
+    },
+    {
+     "item": 5,
+     "text": "Add optimum start/stop to the heating system.",
+     "payback_type": "long"
+    },
+    {
+     "item": 6,
+     "text": "The default heat generator efficiency is chosen. It is recommended that the heat generator system be investigated to gain an understanding of its efficiency and possible improvements.",
      "payback_type": "long"
     }
    ]
@@ -939,36 +899,41 @@
  },
  {
   "asset_id": "NG-13",
-  "asset_name": "Retail, Dudley",
-  "uprn": "90122737",
-  "postcode": "B62 9BB",
+  "asset_name": "Retail, Gateshead",
+  "uprn": "10022991913",
+  "postcode": "NE21 5BT",
   "tenure": "rented",
   "building_area_m2": null,
-  "annual_rent_gbp": 210000,
+  "annual_rent_gbp": 250000,
   "lease_end": "2034-03-24",
   "certificate": {
-   "certificate_number": "4120-2812-0230-3801-2423",
-   "uprn": "90122737",
-   "postcode": "B62 9BB",
-   "la_name": "Dudley",
+   "certificate_number": "4046-0046-1921-0444-0178",
+   "uprn": "10022991913",
+   "postcode": "NE21 5BT",
+   "la_name": "Gateshead",
    "band_current": "B",
-   "score_current": 30,
-   "floor_area_m2": 1006,
-   "lodgement_date": "2024-10-03",
+   "score_current": 43,
+   "floor_area_m2": 1203,
+   "lodgement_date": "2024-04-15",
    "property_type": "Retail/Financial and Professional Services",
    "recs": [
     {
      "item": 1,
+     "text": "Some glazing is poorly insulated. Replace/improve glazing and/or frames.",
+     "payback_type": "short"
+    },
+    {
+     "item": 2,
+     "text": "The default heat generator efficiency is chosen. It is recommended that the heat generator system be investigated to gain an understanding of its efficiency and possible improvements.",
+     "payback_type": "short"
+    },
+    {
+     "item": 3,
      "text": "Consider installing solar water heating.",
      "payback_type": "long"
     },
     {
-     "item": 2,
-     "text": "Carry out a pressure test, identify and treat identified air leakage. Enter result in EPC calculation.",
-     "payback_type": "long"
-    },
-    {
-     "item": 3,
+     "item": 4,
      "text": "Consider installing PV.",
      "payback_type": "long"
     }
@@ -979,22 +944,22 @@
  },
  {
   "asset_id": "NG-14",
-  "asset_name": "Offices, East Staffordshire",
-  "uprn": "10010542769",
-  "postcode": "DE14 2WD",
+  "asset_name": "Offices, Cumberland",
+  "uprn": "100110736429",
+  "postcode": "CA3 8SY",
   "tenure": "rented",
   "building_area_m2": null,
-  "annual_rent_gbp": 500000,
+  "annual_rent_gbp": 890000,
   "lease_end": "2030-09-28",
   "certificate": {
-   "certificate_number": "0260-6966-0399-4350-7090",
-   "uprn": "10010542769",
-   "postcode": "DE14 2WD",
-   "la_name": "East Staffordshire",
-   "band_current": "C",
-   "score_current": 69,
-   "floor_area_m2": 1919,
-   "lodgement_date": "2011-06-30",
+   "certificate_number": "0260-0434-2789-3328-4002",
+   "uprn": "100110736429",
+   "postcode": "CA3 8SY",
+   "la_name": "Cumberland",
+   "band_current": "E",
+   "score_current": 104,
+   "floor_area_m2": 3430,
+   "lodgement_date": "2014-08-24",
    "property_type": "B1 Offices and Workshop businesses",
    "recs": [
     {
@@ -1004,22 +969,37 @@
     },
     {
      "item": 2,
-     "text": "Consider installing building mounted wind turbine(s).",
-     "payback_type": "long"
+     "text": "Introduce HF (high frequency) ballasts for fluorescent tubes: Reduced number of fittings required.",
+     "payback_type": "short"
     },
     {
      "item": 3,
-     "text": "Consider installing solar water heating.",
-     "payback_type": "long"
+     "text": "Consider replacing heating boiler plant with high efficiency type.",
+     "payback_type": "medium"
     },
     {
      "item": 4,
-     "text": "Carry out a pressure test, identify and treat identified air leakage. Enter result in EPC calculation.",
+     "text": "Some walls have uninsulated cavities - introduce cavity wall insulation.",
      "payback_type": "long"
     },
     {
      "item": 5,
-     "text": "Consider installing PV.",
+     "text": "Add weather compensation controls to heating system.",
+     "payback_type": "long"
+    },
+    {
+     "item": 6,
+     "text": "Add local time control to heating system.",
+     "payback_type": "long"
+    },
+    {
+     "item": 7,
+     "text": "Carry out a pressure test, identify and treat identified air leakage. Enter result in EPC calculation.",
+     "payback_type": "long"
+    },
+    {
+     "item": 8,
+     "text": "Consider installing building mounted wind turbine(s).",
      "payback_type": "long"
     }
    ]
@@ -1074,41 +1054,131 @@
  },
  {
   "asset_id": "NG-16",
-  "asset_name": "Hotel, Cornwall",
-  "uprn": "10034630502",
-  "postcode": "TR7 1DB",
+  "asset_name": "Hotel, Amber Valley",
+  "uprn": "200000394010",
+  "postcode": "DE56 0RS",
   "tenure": "rented",
   "building_area_m2": null,
-  "annual_rent_gbp": 110000,
+  "annual_rent_gbp": 330000,
   "lease_end": "2028-06-23",
   "certificate": {
-   "certificate_number": "2352-3187-1944-5904-1191",
-   "uprn": "10034630502",
-   "postcode": "TR7 1DB",
-   "la_name": "Cornwall",
+   "certificate_number": "2375-3962-8905-4142-3058",
+   "uprn": "200000394010",
+   "postcode": "DE56 0RS",
+   "la_name": "Amber Valley",
    "band_current": "C",
-   "score_current": 65,
-   "floor_area_m2": 1025,
-   "lodgement_date": "2024-04-04",
+   "score_current": 58,
+   "floor_area_m2": 3053,
+   "lodgement_date": "2023-09-18",
    "property_type": "Hotels",
    "recs": [
     {
      "item": 1,
-     "text": "Consider switching from gas to biomass.",
-     "payback_type": "medium"
+     "text": "Install more efficient water heater.",
+     "payback_type": "short"
     },
     {
      "item": 2,
+     "text": "Add optimum start/stop to the heating system.",
+     "payback_type": "short"
+    },
+    {
+     "item": 3,
+     "text": "Some walls have uninsulated cavities - introduce cavity wall insulation.",
+     "payback_type": "short"
+    },
+    {
+     "item": 4,
+     "text": "In some spaces, the solar gain limit defined in the NCM is exceeded, which might cause overheating. Consider solar control measures such as the application of reflective coating or shading devices to windows.",
+     "payback_type": "short"
+    },
+    {
+     "item": 5,
+     "text": "Some windows have high U-values - consider installing secondary glazing.",
+     "payback_type": "short"
+    },
+    {
+     "item": 6,
+     "text": "Add local temperature control to the heating system.",
+     "payback_type": "short"
+    },
+    {
+     "item": 7,
+     "text": "Add weather compensation controls to heating system.",
+     "payback_type": "short"
+    },
+    {
+     "item": 8,
+     "text": "Consider replacing T8 lamps with retrofit T5 conversion kit.",
+     "payback_type": "short"
+    },
+    {
+     "item": 9,
+     "text": "Some loft spaces are poorly insulated - install/improve insulation.",
+     "payback_type": "short"
+    },
+    {
+     "item": 10,
+     "text": "Add local time control to heating system.",
+     "payback_type": "short"
+    },
+    {
+     "item": 11,
+     "text": "Some solid walls are poorly insulated - introduce or improve internal wall insulation.",
+     "payback_type": "short"
+    },
+    {
+     "item": 12,
+     "text": "Consider replacing heating boiler plant with a condensing type.",
+     "payback_type": "short"
+    },
+    {
+     "item": 13,
+     "text": "Consider switching from gas to biomass.",
+     "payback_type": "short"
+    },
+    {
+     "item": 14,
      "text": "Carry out a pressure test, identify and treat identified air leakage. Enter result in EPC calculation.",
      "payback_type": "medium"
     },
     {
-     "item": 3,
+     "item": 15,
+     "text": "Some glazing is poorly insulated. Replace/improve glazing and/or frames.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 16,
+     "text": "Consider installing an air source heat pump.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 17,
+     "text": "Introduce HF (high frequency) ballasts for fluorescent tubes: Reduced number of fittings required.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 18,
+     "text": "Consider installing a ground source heat pump.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 19,
+     "text": "Roof is poorly insulated. Install or improve insulation of roof.",
+     "payback_type": "long"
+    },
+    {
+     "item": 20,
+     "text": "Consider installing building mounted wind turbine(s).",
+     "payback_type": "long"
+    },
+    {
+     "item": 21,
      "text": "Consider installing solar water heating.",
      "payback_type": "long"
     },
     {
-     "item": 4,
+     "item": 22,
      "text": "Consider installing PV.",
      "payback_type": "long"
     }
@@ -1219,87 +1289,27 @@
  },
  {
   "asset_id": "NG-18",
-  "asset_name": "Retail, Birmingham",
-  "uprn": "10024334602",
-  "postcode": "B24 9PJ",
+  "asset_name": "Retail, Eastleigh",
+  "uprn": "10094384896",
+  "postcode": "SO53 3TF",
   "tenure": "rented",
   "building_area_m2": null,
-  "annual_rent_gbp": 370000,
+  "annual_rent_gbp": 330000,
   "lease_end": "2030-12-24",
   "certificate": {
-   "certificate_number": "0750-1963-0333-1960-6054",
-   "uprn": "10024334602",
-   "postcode": "B24 9PJ",
-   "la_name": "Birmingham",
-   "band_current": "C",
-   "score_current": 65,
-   "floor_area_m2": 1938,
-   "lodgement_date": "2017-06-06",
+   "certificate_number": "0750-6955-0388-7910-4044",
+   "uprn": "10094384896",
+   "postcode": "SO53 3TF",
+   "la_name": "Eastleigh",
+   "band_current": "E",
+   "score_current": 125,
+   "floor_area_m2": 1732,
+   "lodgement_date": "2018-06-07",
    "property_type": "A1/A2 Retail and Financial/Professional services",
    "recs": [
     {
      "item": 1,
-     "text": "Consider installing PV.",
-     "payback_type": "other"
-    }
-   ]
-  },
-  "candidates": [],
-  "none_match": false
- },
- {
-  "asset_id": "NG-19",
-  "asset_name": "Retail, Sheffield",
-  "uprn": "10094029167",
-  "postcode": "S8 8BS",
-  "tenure": "rented",
-  "building_area_m2": null,
-  "annual_rent_gbp": 130000,
-  "lease_end": "2027-09-28",
-  "certificate": {
-   "certificate_number": "9990-3027-0688-0300-0925",
-   "uprn": "10094029167",
-   "postcode": "S8 8BS",
-   "la_name": "Sheffield",
-   "band_current": "A",
-   "score_current": 20,
-   "floor_area_m2": 1040,
-   "lodgement_date": "2018-03-21",
-   "property_type": "A1/A2 Retail and Financial/Professional services",
-   "recs": [
-    {
-     "item": 1,
-     "text": "Consider installing PV.",
-     "payback_type": "other"
-    }
-   ]
-  },
-  "candidates": [],
-  "none_match": false
- },
- {
-  "asset_id": "NG-20",
-  "asset_name": "Offices, East Riding of Yorkshire",
-  "uprn": "10091607754",
-  "postcode": "HU12 8DX",
-  "tenure": "rented",
-  "building_area_m2": null,
-  "annual_rent_gbp": 315000,
-  "lease_end": "2030-09-28",
-  "certificate": {
-   "certificate_number": "9542-3039-0938-0890-4495",
-   "uprn": "10091607754",
-   "postcode": "HU12 8DX",
-   "la_name": "East Riding of Yorkshire",
-   "band_current": "F",
-   "score_current": 145,
-   "floor_area_m2": 1446,
-   "lodgement_date": "2017-12-04",
-   "property_type": "B1 Offices and Workshop businesses",
-   "recs": [
-    {
-     "item": 1,
-     "text": "Replace 38mm diameter (T12) fluorescent tubes on failure with 26mm (T8) tubes.",
+     "text": "Replace tungsten GLS lamps with CFLs: Payback period dependent on hours of use.",
      "payback_type": "short"
     },
     {
@@ -1314,76 +1324,121 @@
     },
     {
      "item": 4,
-     "text": "Consider replacing T8 lamps with retrofit T5 conversion kit.",
-     "payback_type": "short"
+     "text": "Add optimum start/stop to the heating system.",
+     "payback_type": "medium"
     },
     {
      "item": 5,
-     "text": "Add optimum start/stop to the heating system.",
-     "payback_type": "short"
-    },
-    {
-     "item": 6,
-     "text": "The default heat generator efficiency is chosen. It is recommended that the heat generator system be investigated to gain an understanding of its efficiency and possible improvements.",
-     "payback_type": "medium"
-    },
-    {
-     "item": 7,
-     "text": "Some walls have uninsulated cavities - introduce cavity wall insulation.",
-     "payback_type": "medium"
-    },
-    {
-     "item": 8,
-     "text": "Introduce HF (high frequency) ballasts for fluorescent tubes: Reduced number of fittings required.",
-     "payback_type": "medium"
-    },
-    {
-     "item": 9,
      "text": "Some windows have high U-values - consider installing secondary glazing.",
-     "payback_type": "medium"
-    },
-    {
-     "item": 10,
-     "text": "Add local temperature control to the heating system.",
-     "payback_type": "medium"
-    },
-    {
-     "item": 11,
-     "text": "Add weather compensation controls to heating system.",
-     "payback_type": "medium"
-    },
-    {
-     "item": 12,
-     "text": "Some loft spaces are poorly insulated - install/improve insulation.",
-     "payback_type": "medium"
-    },
-    {
-     "item": 13,
-     "text": "Add local time control to heating system.",
-     "payback_type": "medium"
-    },
-    {
-     "item": 14,
-     "text": "Consider replacing heating boiler plant with a condensing type.",
      "payback_type": "long"
     },
     {
-     "item": 15,
+     "item": 6,
+     "text": "Add weather compensation controls to heating system.",
+     "payback_type": "long"
+    },
+    {
+     "item": 7,
+     "text": "Add local time control to heating system.",
+     "payback_type": "long"
+    },
+    {
+     "item": 8,
      "text": "Carry out a pressure test, identify and treat identified air leakage. Enter result in EPC calculation.",
      "payback_type": "long"
     },
     {
-     "item": 16,
+     "item": 9,
+     "text": "Some glazing is poorly insulated. Replace/improve glazing and/or frames.",
+     "payback_type": "long"
+    }
+   ]
+  },
+  "candidates": [],
+  "none_match": false
+ },
+ {
+  "asset_id": "NG-19",
+  "asset_name": "Retail, Hyndburn",
+  "uprn": "100012546373",
+  "postcode": "BB5 6DR",
+  "tenure": "rented",
+  "building_area_m2": null,
+  "annual_rent_gbp": 365000,
+  "lease_end": "2027-09-28",
+  "certificate": {
+   "certificate_number": "9992-3063-0580-0800-5805",
+   "uprn": "100012546373",
+   "postcode": "BB5 6DR",
+   "la_name": "Hyndburn",
+   "band_current": "B",
+   "score_current": 49,
+   "floor_area_m2": 2950,
+   "lodgement_date": "2018-07-12",
+   "property_type": "A1/A2 Retail and Financial/Professional services",
+   "recs": [
+    {
+     "item": 1,
+     "text": "Consider replacing T8 lamps with retrofit T5 conversion kit.",
+     "payback_type": "short"
+    },
+    {
+     "item": 2,
+     "text": "Introduce HF (high frequency) ballasts for fluorescent tubes: Reduced number of fittings required.",
+     "payback_type": "short"
+    },
+    {
+     "item": 3,
+     "text": "In some spaces, the solar gain limit defined in the NCM is exceeded, which might cause overheating. Consider solar control measures such as the application of reflective coating or shading devices to windows.",
+     "payback_type": "short"
+    },
+    {
+     "item": 4,
+     "text": "Add optimum start/stop to the heating system.",
+     "payback_type": "short"
+    },
+    {
+     "item": 5,
+     "text": "The default heat generator efficiency is chosen. It is recommended that the heat generator system be investigated to gain an understanding of its efficiency and possible improvements.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 6,
+     "text": "Some walls have uninsulated cavities - introduce cavity wall insulation.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 7,
+     "text": "Some windows have high U-values - consider installing secondary glazing.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 8,
+     "text": "Add weather compensation controls to heating system.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 9,
+     "text": "Some solid walls are poorly insulated - introduce or improve internal wall insulation.",
+     "payback_type": "long"
+    },
+    {
+     "item": 10,
+     "text": "Carry out a pressure test, identify and treat identified air leakage. Enter result in EPC calculation.",
+     "payback_type": "long"
+    },
+    {
+     "item": 11,
      "text": "Some glazing is poorly insulated. Replace/improve glazing and/or frames.",
      "payback_type": "long"
     },
     {
-     "item": 17,
+     "item": 12,
      "text": "Consider installing an air source heat pump.",
      "payback_type": "long"
     },
     {
-     "item": 18,
+     "item": 13,
      "text": "Consider installing a ground source heat pump.",
      "payback_type": "long"
     }
@@ -1393,44 +1448,114 @@
   "none_match": false
  },
  {
-  "asset_id": "NG-21",
-  "asset_name": "Retail, West Devon",
-  "uprn": "100041155734",
-  "postcode": "PL19 9DS",
+  "asset_id": "NG-20",
+  "asset_name": "Offices, North East Lincolnshire",
+  "uprn": "11037296",
+  "postcode": "DN31 1UN",
   "tenure": "rented",
   "building_area_m2": null,
-  "annual_rent_gbp": 640000,
+  "annual_rent_gbp": 240000,
+  "lease_end": "2030-09-28",
+  "certificate": {
+   "certificate_number": "9519-6108-3638-8077-6052",
+   "uprn": "11037296",
+   "postcode": "DN31 1UN",
+   "la_name": "North East Lincolnshire",
+   "band_current": "G",
+   "score_current": 188,
+   "floor_area_m2": 1109,
+   "lodgement_date": "2026-07-09",
+   "property_type": "Offices and Workshop Businesses",
+   "recs": [
+    {
+     "item": 1,
+     "text": "Replace 38mm diameter (T12) fluorescent tubes on failure with 26mm (T8) tubes.",
+     "payback_type": "other"
+    },
+    {
+     "item": 2,
+     "text": "In some spaces, the solar gain limit defined in the NCM is exceeded, which might cause overheating. Consider solar control measures such as the application of reflective coating or shading devices to windows.",
+     "payback_type": "other"
+    },
+    {
+     "item": 3,
+     "text": "Add time control to heating system.",
+     "payback_type": "other"
+    },
+    {
+     "item": 4,
+     "text": "Add optimum start/stop to the heating system.",
+     "payback_type": "other"
+    },
+    {
+     "item": 5,
+     "text": "Consider replacing T8 lamps with retrofit T5 conversion kit.",
+     "payback_type": "other"
+    },
+    {
+     "item": 6,
+     "text": "The default heat generator efficiency is chosen. It is recommended that the heat generator system be investigated to gain an understanding of its efficiency and possible improvements.",
+     "payback_type": "other"
+    },
+    {
+     "item": 7,
+     "text": "Some walls have uninsulated cavities - introduce cavity wall insulation.",
+     "payback_type": "other"
+    },
+    {
+     "item": 8,
+     "text": "Add weather compensation controls to heating system.",
+     "payback_type": "other"
+    },
+    {
+     "item": 9,
+     "text": "Add local temperature control to the heating system.",
+     "payback_type": "other"
+    },
+    {
+     "item": 10,
+     "text": "Some windows have high U-values - consider installing secondary glazing.",
+     "payback_type": "other"
+    }
+   ]
+  },
+  "candidates": [],
+  "none_match": false
+ },
+ {
+  "asset_id": "NG-21",
+  "asset_name": "Retail, Rhondda Cynon Taf",
+  "uprn": "100100757939",
+  "postcode": "CF37 4DA",
+  "tenure": "rented",
+  "building_area_m2": null,
+  "annual_rent_gbp": 260000,
   "lease_end": "2029-06-23",
   "certificate": {
-   "certificate_number": "0937-4228-7324-6306-9970",
-   "uprn": "100041155734",
-   "postcode": "PL19 9DS",
-   "la_name": "West Devon",
-   "band_current": "D",
-   "score_current": 79,
-   "floor_area_m2": 4610,
-   "lodgement_date": "2024-09-30",
+   "certificate_number": "0919-1797-7071-0247-3641",
+   "uprn": "100100757939",
+   "postcode": "CF37 4DA",
+   "la_name": "Rhondda Cynon Taf",
+   "band_current": "C",
+   "score_current": 65,
+   "floor_area_m2": 1859,
+   "lodgement_date": "2024-06-07",
    "property_type": "Retail/Financial and Professional Services",
    "recs": [
     {
      "item": 1,
-     "text": "Add optimum start/stop to the heating system.",
-     "payback_type": "medium"
+     "text": "Consider installing PV.",
+     "payback_type": "long"
     },
     {
      "item": 2,
-     "text": "Add weather compensation controls to heating system.",
-     "payback_type": "long"
+     "text": "Consider upgrading all AC plant to high efficiency models",
+     "payback_type": "other"
     },
     {
      "item": 3,
-     "text": "Consider installing an air source heat pump.",
-     "payback_type": "long"
-    },
-    {
-     "item": 4,
-     "text": "Consider installing PV.",
-     "payback_type": "long"
+     "text": "Ensure all lighting is high efficiency LED",
+     "payback_type": "other"
     }
    ]
   },
@@ -1439,26 +1564,66 @@
  },
  {
   "asset_id": "NG-22",
-  "asset_name": "Retail, Tandridge",
-  "uprn": "10007910170",
-  "postcode": "CR6 9DY",
+  "asset_name": "Retail, Mid Devon",
+  "uprn": "10032911994",
+  "postcode": "EX16 4BY",
   "tenure": "owner_occupied",
   "building_area_m2": null,
   "annual_rent_gbp": null,
   "lease_end": null,
   "certificate": {
-   "certificate_number": "9617-8102-6236-4676-7969",
-   "uprn": "10007910170",
-   "postcode": "CR6 9DY",
-   "la_name": "Tandridge",
-   "band_current": "C",
-   "score_current": 54,
-   "floor_area_m2": 6087,
-   "lodgement_date": "2023-03-01",
+   "certificate_number": "9321-9261-0939-5001-0243",
+   "uprn": "10032911994",
+   "postcode": "EX16 4BY",
+   "la_name": "Mid Devon",
+   "band_current": "E",
+   "score_current": 114,
+   "floor_area_m2": 5782,
+   "lodgement_date": "2022-10-26",
    "property_type": "Retail/Financial and Professional Services",
    "recs": [
     {
      "item": 1,
+     "text": "In some spaces, the solar gain limit defined in the NCM is exceeded, which might cause overheating. Consider solar control measures such as the application of reflective coating or shading devices to windows.",
+     "payback_type": "short"
+    },
+    {
+     "item": 2,
+     "text": "The default chiller efficiency is chosen. It is recommended that the chiller system be investigated to gain an understanding of its efficiency and possible improvements.",
+     "payback_type": "short"
+    },
+    {
+     "item": 3,
+     "text": "Consider replacing T8 lamps with retrofit T5 conversion kit.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 4,
+     "text": "Introduce HF (high frequency) ballasts for fluorescent tubes: Reduced number of fittings required.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 5,
+     "text": "Consider installing building mounted wind turbine(s).",
+     "payback_type": "long"
+    },
+    {
+     "item": 6,
+     "text": "Ductwork leakage is high. Inspect and seal ductwork.",
+     "payback_type": "long"
+    },
+    {
+     "item": 7,
+     "text": "Add optimum start/stop to the heating system.",
+     "payback_type": "long"
+    },
+    {
+     "item": 8,
+     "text": "Consider installing solar water heating.",
+     "payback_type": "long"
+    },
+    {
+     "item": 9,
      "text": "The default heat generator efficiency is chosen. It is recommended that the heat generator system be investigated to gain an understanding of its efficiency and possible improvements.",
      "payback_type": "long"
     }
@@ -1469,24 +1634,24 @@
  },
  {
   "asset_id": "NG-23",
-  "asset_name": "Industrial unit, Oadby and Wigston",
+  "asset_name": "Industrial unit, Bury",
   "uprn": null,
-  "postcode": "LE2 5LT",
+  "postcode": "BL9 6HH",
   "tenure": "rented",
   "building_area_m2": null,
-  "annual_rent_gbp": 85000,
+  "annual_rent_gbp": 420000,
   "lease_end": "2030-03-24",
   "certificate": null,
   "candidates": [
    {
-    "certificate_number": "4817-7974-5215-7637-9194",
-    "uprn": "100032054933",
-    "postcode": "LE2 5LT",
-    "la_name": "Oadby and Wigston",
+    "certificate_number": "4631-2227-8203-0566-7245",
+    "uprn": "10003117908",
+    "postcode": "BL9 6HH",
+    "la_name": "Bury",
     "band_current": "C",
-    "score_current": 51,
-    "floor_area_m2": 1421,
-    "lodgement_date": "2024-10-04",
+    "score_current": 75,
+    "floor_area_m2": 6914,
+    "lodgement_date": "2023-01-25",
     "property_type": "General Industrial and Special Industrial Groups",
     "recs": [
      {
@@ -1496,184 +1661,71 @@
      },
      {
       "item": 2,
-      "text": "Consider replacing heating boiler plant with high efficiency type.",
+      "text": "Add time control to heating system.",
       "payback_type": "medium"
      },
      {
       "item": 3,
+      "text": "Consider replacing T8 lamps with retrofit T5 conversion kit.",
+      "payback_type": "medium"
+     },
+     {
+      "item": 4,
       "text": "Add optimum start/stop to the heating system.",
       "payback_type": "medium"
      },
      {
-      "item": 4,
-      "text": "The default heat generator efficiency is chosen. It is recommended that the heat generator system be investigated to gain an understanding of its efficiency and possible improvements.",
-      "payback_type": "medium"
-     },
-     {
       "item": 5,
-      "text": "Some walls have uninsulated cavities - introduce cavity wall insulation.",
-      "payback_type": "medium"
+      "text": "The default heat generator efficiency is chosen. It is recommended that the heat generator system be investigated to gain an understanding of its efficiency and possible improvements.",
+      "payback_type": "long"
      },
      {
       "item": 6,
-      "text": "Some windows have high U-values - consider installing secondary glazing.",
-      "payback_type": "medium"
+      "text": "Some walls have uninsulated cavities - introduce cavity wall insulation.",
+      "payback_type": "long"
      },
      {
       "item": 7,
+      "text": "Some windows have high U-values - consider installing secondary glazing.",
+      "payback_type": "long"
+     },
+     {
+      "item": 8,
       "text": "Add local temperature control to the heating system.",
       "payback_type": "long"
      },
      {
-      "item": 8,
+      "item": 9,
       "text": "Add weather compensation controls to heating system.",
       "payback_type": "long"
-     },
-     {
-      "item": 9,
-      "text": "Add local time control to heating system.",
-      "payback_type": "long"
-     },
-     {
-      "item": 10,
-      "text": "Some solid walls are poorly insulated - introduce or improve internal wall insulation.",
-      "payback_type": "long"
-     },
-     {
-      "item": 11,
-      "text": "Consider replacing heating boiler plant with a condensing type.",
-      "payback_type": "long"
      }
     ]
    },
    {
-    "certificate_number": "2041-3115-7040-6000-8101",
-    "uprn": "10010147160",
-    "postcode": "LE2 5LT",
-    "la_name": "Oadby and Wigston",
-    "band_current": "D",
-    "score_current": 76,
-    "floor_area_m2": 1824,
-    "lodgement_date": "2024-05-10",
-    "property_type": "Offices and Workshop Businesses",
-    "recs": [
-     {
-      "item": 1,
-      "text": "In some spaces, the solar gain limit defined in the NCM is exceeded, which might cause overheating. Consider solar control measures such as the application of reflective coating or shading devices to windows.",
-      "payback_type": "short"
-     },
-     {
-      "item": 2,
-      "text": "Consider replacing T8 lamps with retrofit T5 conversion kit.",
-      "payback_type": "short"
-     },
-     {
-      "item": 3,
-      "text": "Some loft spaces are poorly insulated - install/improve insulation.",
-      "payback_type": "long"
-     },
-     {
-      "item": 4,
-      "text": "Some solid walls are poorly insulated - introduce or improve internal wall insulation.",
-      "payback_type": "long"
-     },
-     {
-      "item": 5,
-      "text": "Consider switching from gas to biomass.",
-      "payback_type": "long"
-     },
-     {
-      "item": 6,
-      "text": "Carry out a pressure test, identify and treat identified air leakage. Enter result in EPC calculation.",
-      "payback_type": "long"
-     },
-     {
-      "item": 7,
-      "text": "Consider installing building mounted wind turbine(s).",
-      "payback_type": "long"
-     }
-    ]
-   },
-   {
-    "certificate_number": "0685-5927-7001-0233-6579",
-    "uprn": "100032054932",
-    "postcode": "LE2 5LT",
-    "la_name": "Oadby and Wigston",
-    "band_current": "C",
-    "score_current": 62,
-    "floor_area_m2": 1899,
-    "lodgement_date": "2022-09-17",
+    "certificate_number": "7565-0710-9512-9209-7344",
+    "uprn": "200001886170",
+    "postcode": "BL9 6HH",
+    "la_name": "Bury",
+    "band_current": "B",
+    "score_current": 31,
+    "floor_area_m2": 2289,
+    "lodgement_date": "2022-07-31",
     "property_type": "Storage or Distribution",
     "recs": [
      {
       "item": 1,
-      "text": "Consider replacing T8 lamps with retrofit T5 conversion kit.",
-      "payback_type": "short"
+      "text": "Consider installing building mounted wind turbine(s).",
+      "payback_type": "long"
      },
      {
       "item": 2,
-      "text": "Some walls have uninsulated cavities - introduce cavity wall insulation.",
+      "text": "Consider installing solar water heating.",
       "payback_type": "long"
      },
      {
       "item": 3,
-      "text": "Carry out a pressure test, identify and treat identified air leakage. Enter result in EPC calculation.",
-      "payback_type": "long"
-     },
-     {
-      "item": 4,
       "text": "Consider installing PV.",
       "payback_type": "long"
-     },
-     {
-      "item": 5,
-      "text": "Some glazing is poorly insulated. Replace/improve glazing and/or frames.",
-      "payback_type": "long"
-     },
-     {
-      "item": 6,
-      "text": "Consider installing an air source heat pump.",
-      "payback_type": "long"
-     },
-     {
-      "item": 7,
-      "text": "Consider connecting PIR sensors to some of the lights to automatically switches lights on and off.",
-      "payback_type": "other"
-     },
-     {
-      "item": 8,
-      "text": "Consider Empowering some key staff and making them, Environmental Champions. In their appointment they be asked to reduce wasted energy e.g. to turn off lights which are left on, inform the members of staff to turn radiators before opening windows to cool the room etc.",
-      "payback_type": "other"
-     },
-     {
-      "item": 9,
-      "text": "Consider Introducing LED lighting throughout the remaimimg parts of the building LED’s have a high investment cost with a potential short payback period. The benefits are not only reduced energy costs but also maintenance as lighting lasts up to 100,000.00 hours.",
-      "payback_type": "other"
-     },
-     {
-      "item": 10,
-      "text": "Investigate the base level of operation within the property by switching down all un-required equipment & lighting over-night then monitor future consumption against the base.",
-      "payback_type": "other"
-     },
-     {
-      "item": 11,
-      "text": "In the event a replacement heating system is considered engage experts to advise on the efficiency of the systems to ensure efficiency isn’t compromised by price.  Some systems could have a cost payback period of less than 12 months against a cheaper system.",
-      "payback_type": "other"
-     },
-     {
-      "item": 12,
-      "text": "Consider installing thermometers to establish local zone heating and control at a maximum of  21 degree’s. Ensure all temperature settings are relevant to the area being served.",
-      "payback_type": "other"
-     },
-     {
-      "item": 13,
-      "text": "Consider Engaging experts to assess current lighting, electrical and heating equipment to advise on possible energy reduction devices available.",
-      "payback_type": "other"
-     },
-     {
-      "item": 14,
-      "text": "Log onto the Carbon Trust Website for free publications on saving money and reducing carbon emissions. http//www.carbontrust.co.uk",
-      "payback_type": "other"
      }
     ]
    }
@@ -1682,47 +1734,112 @@
  },
  {
   "asset_id": "NG-24",
-  "asset_name": "Warehouse, Leicester",
-  "uprn": "2465155639",
-  "postcode": "LE1 1TQ",
+  "asset_name": "Warehouse, Wakefield",
+  "uprn": "63198653",
+  "postcode": "WF1 5EQ",
   "tenure": "rented",
   "building_area_m2": null,
-  "annual_rent_gbp": 220000,
+  "annual_rent_gbp": 225000,
   "lease_end": "2028-06-23",
   "certificate": {
-   "certificate_number": "5962-4239-1020-6078-1979",
-   "uprn": "2465155639",
-   "postcode": "LE1 1TQ",
-   "la_name": "Leicester",
-   "band_current": "D",
-   "score_current": 86,
-   "floor_area_m2": 2224,
-   "lodgement_date": "2021-05-04",
-   "property_type": "B8 Storage or Distribution",
+   "certificate_number": "5838-7805-0873-7549-6904",
+   "uprn": "63198653",
+   "postcode": "WF1 5EQ",
+   "la_name": "Wakefield",
+   "band_current": "E",
+   "score_current": 125,
+   "floor_area_m2": 2260,
+   "lodgement_date": "2023-08-22",
+   "property_type": "Storage or Distribution",
    "recs": [
     {
      "item": 1,
-     "text": "Replace 38mm diameter (T12) fluorescent tubes on failure with 26mm (T8) tubes.",
+     "text": "Add time control to heating system.",
      "payback_type": "short"
     },
     {
      "item": 2,
-     "text": "Consider replacing T8 lamps with retrofit T5 conversion kit.",
+     "text": "Add optimum start/stop to the heating system.",
      "payback_type": "short"
     },
     {
      "item": 3,
-     "text": "Introduce HF (high frequency) ballasts for fluorescent tubes: Reduced number of fittings required.",
+     "text": "The default heat generator efficiency is chosen. It is recommended that the heat generator system be investigated to gain an understanding of its efficiency and possible improvements.",
      "payback_type": "short"
     },
     {
      "item": 4,
-     "text": "Consider installing an air source heat pump.",
-     "payback_type": "long"
+     "text": "Some walls have uninsulated cavities - introduce cavity wall insulation.",
+     "payback_type": "short"
     },
     {
      "item": 5,
-     "text": "Consider installing a ground source heat pump.",
+     "text": "Some windows have high U-values - consider installing secondary glazing.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 6,
+     "text": "Add local temperature control to the heating system.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 7,
+     "text": "Add weather compensation controls to heating system.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 8,
+     "text": "Add local time control to heating system.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 9,
+     "text": "Some solid walls are poorly insulated - introduce or improve internal wall insulation.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 10,
+     "text": "Consider replacing heating boiler plant with a condensing type.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 11,
+     "text": "Consider switching from gas to biomass.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 12,
+     "text": "Carry out a pressure test, identify and treat identified air leakage. Enter result in EPC calculation.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 13,
+     "text": "Consider replacing T8 lamps with retrofit T5 conversion kit.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 14,
+     "text": "Some glazing is poorly insulated. Replace/improve glazing and/or frames.",
+     "payback_type": "medium"
+    },
+    {
+     "item": 15,
+     "text": "Introduce HF (high frequency) ballasts for fluorescent tubes: Reduced number of fittings required.",
+     "payback_type": "long"
+    },
+    {
+     "item": 16,
+     "text": "Consider installing building mounted wind turbine(s).",
+     "payback_type": "long"
+    },
+    {
+     "item": 17,
+     "text": "Consider installing solar water heating.",
+     "payback_type": "long"
+    },
+    {
+     "item": 18,
+     "text": "Consider installing PV.",
      "payback_type": "long"
     }
    ]

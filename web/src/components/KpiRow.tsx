@@ -25,7 +25,7 @@ export function KpiRow({ assets }: KpiRowProps) {
     {
       label: 'Assets',
       value: formatInt(k.assets),
-      note: `${formatInt(k.nonCompliant)} non-compliant now or by deadline`,
+      note: `${formatInt(k.nonCompliant)} short of the required EPC, now or by deadline`,
       icon: Building2,
     },
     { label: 'Below EPC C', value: formatPct(k.belowCPct), note: `${formatInt(k.belowC)} assets rated D–G`, icon: Gauge },
@@ -44,7 +44,7 @@ export function KpiRow({ assets }: KpiRowProps) {
     {
       label: 'Value exposed',
       value: formatGbpCompact(k.valueExposed),
-      note: `Non-compliant assets, HPI estimate${unknownValue}`,
+      note: `Assets short of the required EPC, HPI estimate${unknownValue}`,
       icon: PoundSterling,
     },
   ];

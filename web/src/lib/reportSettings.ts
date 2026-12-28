@@ -2,6 +2,7 @@
 import { brand } from '../config/brand';
 
 export interface ReportSettings {
+  /** Never saved, so one client's name cannot appear on the next client's report. */
   clientName: string;
   preparedBy: string;
   /** PNG or JPEG data URL. */
@@ -19,7 +20,7 @@ export function parseSettings(raw: string | null): ReportSettings {
   try {
     const s = JSON.parse(raw ?? '{}') as Partial<Record<keyof ReportSettings, unknown>>;
     return {
-      clientName: typeof s.clientName === 'string' ? s.clientName : '',
+      clientName: '',
       preparedBy: typeof s.preparedBy === 'string' ? s.preparedBy : '',
       logo: isLogo(s.logo) ? s.logo : null,
       accent: isAccent(s.accent) ? s.accent : brand.accent,
@@ -40,7 +41,7 @@ export function loadSettings(): ReportSettings {
 /** False when the browser refuses (storage blocked or full). The report can still be built. */
 export function saveSettings(s: ReportSettings): boolean {
   try {
-    localStorage.setItem(KEY, JSON.stringify(s));
+    localStorage.setItem(KEY, JSON.stringify({ ...s, clientName: undefined }));
     return true;
   } catch {
     return false;

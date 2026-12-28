@@ -1,4 +1,5 @@
 // CSV export of the enriched assets in the current filter (PLAN.md P3.3). Pure builder + a small download helper.
+import { STATUS_LABEL } from './labels';
 import Papa from 'papaparse';
 import type { Asset, Rules } from '../types';
 
@@ -71,7 +72,7 @@ export function assetToCsvRow(a: Asset, rules: Rules): CsvRow {
     flood_rivers_sea: a.flood.rofrs,
     flood_zone: a.flood.zone,
     flood_surface_water: a.flood.rofsw,
-    compliance_status: a.compliance.status,
+    compliance_status: STATUS_LABEL[a.compliance.status],
     failing_rule_id: a.compliance.failing_rule_id,
     rule_status: rule?.status ?? null,
     deadline,

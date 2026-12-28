@@ -1,5 +1,5 @@
 // Match uploaded commercial rows to EPC certificates (PLAN-V2.md B2). The SQL runs in DuckDB (lib/duck.ts).
-// Only a UPRN match selects a certificate. Postcode matches are candidates that the user must confirm.
+// Only a UPRN match selects a certificate, and only if its postcode agrees with the one supplied. Postcode matches are candidates that the user must confirm.
 import type { Band, CommercialAsset, CommercialCertificate, CommercialRec, PaybackType } from '../types';
 import type { PortfolioRow } from './validateUpload';
 
@@ -28,7 +28,7 @@ by_uprn AS (
 ),
 by_postcode AS (
   SELECT u.idx, false AS by_uprn, c.* FROM upload u JOIN (SELECT * FROM large UNION ALL SELECT * FROM no_uprn) c ON c.postcode = u.postcode
-  WHERE u.idx NOT IN (SELECT idx FROM by_uprn)
+  WHERE NOT EXISTS (SELECT 1 FROM by_uprn b WHERE b.idx = u.idx AND (b.postcode IS NULL OR b.postcode = u.postcode))
 )
 SELECT * FROM by_uprn UNION ALL SELECT * FROM by_postcode
 ORDER BY idx, lodgement_date DESC, certificate_number`;
@@ -80,8 +80,10 @@ export function toCommercialAssets(input: readonly PortfolioRow[], matches: read
   for (const m of matches) {
     const asset = assets[num(m.idx) ?? -1];
     if (!asset) throw new Error('match returned an unknown row index');
-    if (m.by_uprn === true) asset.certificate = toCertificate(m);
-    else asset.candidates.push(toCertificate(m));
+    const c = toCertificate(m);
+    // A UPRN whose certificate is at another postcode may be a typing error, so the user decides.
+    if (m.by_uprn === true && (asset.postcode === null || c.postcode === null || c.postcode === asset.postcode)) asset.certificate = c;
+    else asset.candidates.push(c);
   }
   return assets;
 }

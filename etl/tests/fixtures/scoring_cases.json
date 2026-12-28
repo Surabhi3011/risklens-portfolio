@@ -527,15 +527,15 @@
       }
     },
     {
-      "name": "epc_exactly_10_years_not_expired",
-      "why": "lodged exactly 10y before as_of is still valid; DQ 50; 25+7.5 = 32.5 -> 33",
+      "name": "epc_last_valid_day_not_expired",
+      "why": "valid until the day before the 10th anniversary (as on the register), so as_of is its last valid day; DQ 50; 25+7.5 = 32.5 -> 33",
       "input": {
         "use": "residential",
         "tenure": "rented",
         "match_level": "uprn",
         "band_current": "D",
         "floor_area_m2": 70.0,
-        "lodgement_date": "2016-11-09",
+        "lodgement_date": "2016-11-10",
         "flood": {
           "rofrs": "none",
           "zone": "none",
@@ -563,15 +563,15 @@
       }
     },
     {
-      "name": "epc_10_years_and_1_day_expired",
-      "why": "one day past 10y is expired",
+      "name": "epc_exactly_10_years_expired",
+      "why": "expired the day before its 10th anniversary, as on the register",
       "input": {
         "use": "residential",
         "tenure": "rented",
         "match_level": "uprn",
         "band_current": "D",
         "floor_area_m2": 70.0,
-        "lodgement_date": "2016-11-08",
+        "lodgement_date": "2016-11-09",
         "flood": {
           "rofrs": "none",
           "zone": "none",

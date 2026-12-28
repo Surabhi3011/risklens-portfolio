@@ -25,6 +25,9 @@ export function ReportDialog({ clientPlaceholder, toConfirm, onBuild, onClose }:
     if (d && !d.open) d.showModal();
   }, []);
 
+  // Closing the native dialog first returns focus to the button that opened it, then onClose unmounts this.
+  const close = (): void => ref.current?.close();
+
   const update = (change: Partial<ReportSettings>): void => {
     const next = { ...settings, ...change };
     setSettings(next);
@@ -47,7 +50,7 @@ export function ReportDialog({ clientPlaceholder, toConfirm, onBuild, onClose }:
     setBusy(true);
     try {
       await onBuild(settings);
-      onClose();
+      close();
     } catch (err) {
       setMessage(`Could not build the report: ${err instanceof Error ? err.message : String(err)}`);
       setBusy(false);
@@ -66,7 +69,7 @@ export function ReportDialog({ clientPlaceholder, toConfirm, onBuild, onClose }:
           <h2 id={`${id}-title`} className={dialog.title}>
             Build the report
           </h2>
-          <button type="button" className={dialog.close} onClick={onClose} aria-label="Close report settings">
+          <button type="button" className={dialog.close} onClick={close} aria-label="Close report settings">
             ✕
           </button>
         </header>
@@ -129,7 +132,7 @@ export function ReportDialog({ clientPlaceholder, toConfirm, onBuild, onClose }:
               }}
             />
           </label>
-          <p className={dialog.muted}>These settings are kept in this browser and are not uploaded to us.</p>
+          <p className={dialog.muted}>Your logo, colour and “prepared by” are kept in this browser. The client name is not saved. Nothing is uploaded to us.</p>
           {toConfirm > 0 && (
             <p>
               {toConfirm} {toConfirm === 1 ? 'building still needs' : 'buildings still need'} a certificate confirmed. The
@@ -143,7 +146,7 @@ export function ReportDialog({ clientPlaceholder, toConfirm, onBuild, onClose }:
           )}
         </div>
         <footer className={dialog.foot}>
-          <button type="button" className={dialog.secondary} onClick={onClose}>
+          <button type="button" className={dialog.secondary} onClick={close}>
             Cancel
           </button>
           <button type="submit" className={dialog.primary} disabled={busy}>

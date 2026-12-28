@@ -1,12 +1,16 @@
 // Portfolio-level exposure figures (PLAN-V2.md B2 to B4). The dashboard, CSV and PDF all use these functions.
 import type { CommercialAsset, Exposure, ExposureStatus, Rules } from '../types';
-import { assessExposure } from './exposure';
+import { assessExposure, proposedRule } from './exposure';
 import { formatGbpCompact, formatInt } from './format';
 
 export interface ReviewedAsset {
   asset: CommercialAsset;
   exposure: Exposure;
+  /** Other buildings in the file that use the same certificate. */
+  sharedWith: string[];
 }
+
+const certificateKey = (a: CommercialAsset): string | null => a.certificate && (a.certificate.certificate_number ?? a.certificate.uprn);
 
 /** Statuses that need attention, most pressing first. The rest need nothing for now and come after. */
 export const PRIORITY_STATUSES = ['below_minimum', 'no_valid_epc', 'exposed_2031', 'check_building_size', 'unmatched'] as const;
@@ -14,8 +18,17 @@ export const STATUS_ORDER: readonly ExposureStatus[] = [...PRIORITY_STATUSES, 'b
 
 /** Assess every asset, sorted by status, then lease end (soonest first, unknown last), then rent (highest first). */
 export function reviewPortfolio(assets: readonly CommercialAsset[], rules: Rules): ReviewedAsset[] {
+  const users = new Map<string, CommercialAsset[]>();
+  for (const a of assets) {
+    const key = certificateKey(a);
+    if (key !== null) users.set(key, [...(users.get(key) ?? []), a]);
+  }
   return assets
-    .map((asset) => ({ asset, exposure: assessExposure(asset, rules) }))
+    .map((asset) => ({
+      asset,
+      exposure: assessExposure(asset, rules),
+      sharedWith: (users.get(certificateKey(asset) ?? '') ?? []).filter((a) => a !== asset).map(assetLabel),
+    }))
     .sort(
       (a, b) =>
         STATUS_ORDER.indexOf(a.exposure.status) - STATUS_ORDER.indexOf(b.exposure.status) ||
@@ -33,17 +46,18 @@ export const priorityList = (reviewed: readonly ReviewedAsset[]): ReviewedAsset[
 export const assetLabel = (a: CommercialAsset): string => a.asset_name ?? a.asset_id;
 
 /** Why a building is where it is in the list, e.g. "Band D, lease ends 2028, £420k rent". */
-export function reasonText({ asset, exposure }: ReviewedAsset): string {
+export function reasonText({ asset, exposure, sharedWith }: ReviewedAsset): string {
   const parts: string[] = [];
   const c = asset.certificate;
   if (c) {
     parts.push(exposure.status === 'no_valid_epc' ? `Certificate expired ${exposure.certificate_expiry?.slice(0, 4) ?? ''}` : `Band ${c.band_current}`);
   } else {
     const n = asset.candidates.length;
-    parts.push(asset.none_match || n === 0 ? 'No certificate found' : `${String(n)} possible ${n === 1 ? 'certificate' : 'certificates'}`);
+    parts.push(asset.none_match ? 'No certificate confirmed' : n === 0 ? 'No certificate found' : `${String(n)} possible ${n === 1 ? 'certificate' : 'certificates'}`);
   }
   parts.push(asset.lease_end ? `lease ends ${asset.lease_end.slice(0, 4)}` : 'lease end not supplied');
   parts.push(asset.annual_rent_gbp === null ? 'rent not supplied' : `${formatGbpCompact(asset.annual_rent_gbp)} rent`);
+  if (sharedWith.length > 0) parts.push('certificate shared with another building');
   return parts.join(', ');
 }
 
@@ -84,9 +98,10 @@ export interface Rates {
   high: number | null;
 }
 
-/** Certificate floor area of the exposed buildings, and the budget range at the user's rates (null until both are valid). */
+/** Certificate floor area of the exposed buildings (each certificate counted once), and the budget range at the user's rates (null until both are valid). */
 export function budgetRange(reviewed: readonly ReviewedAsset[], { low, high }: Rates): { areaM2: number; range: [number, number] | null } {
-  const areaM2 = withStatus(reviewed, 'exposed_2031').reduce((sum, r) => sum + (r.asset.certificate?.floor_area_m2 ?? 0), 0);
+  const areas = new Map(withStatus(reviewed, 'exposed_2031').map((r) => [certificateKey(r.asset), r.asset.certificate?.floor_area_m2 ?? 0]));
+  const areaM2 = [...areas.values()].reduce((sum, m2) => sum + m2, 0);
   return { areaM2, range: low !== null && high !== null && low <= high ? [areaM2 * low, areaM2 * high] : null };
 }
 
@@ -105,30 +120,32 @@ export function timelinePosition(iso: string): TimelinePosition {
 }
 
 /** What the client should confirm for this building, because it would change or complete the result. */
-export function openQuestions({ asset: a, exposure }: ReviewedAsset): string[] {
+export function openQuestions({ asset: a, exposure, sharedWith }: ReviewedAsset, rules: Rules): string[] {
   if (exposure.status === 'out_of_scope') return [];
   const q: string[] = [];
+  const limit = proposedRule(rules).floor_area_over_m2;
   const c = a.certificate;
   if (c === null) {
     const n = a.candidates.length;
     q.push(
       n > 0 && !a.none_match
-        ? `Which of the ${formatInt(n)} ${n === 1 ? 'certificate' : 'certificates'} at ${a.postcode ?? 'this postcode'} is this building?`
-        : 'No certificate over 1,000 m² was found. What is the UPRN or certificate number, or is there a smaller certificate?',
+        ? `Which of the ${formatInt(n)} possible ${n === 1 ? 'certificate' : 'certificates'} is this building?`
+        : `${n > 0 ? `None of the ${formatInt(n)} possible ${n === 1 ? 'certificate' : 'certificates'} was confirmed as this building` : `No certificate over ${formatInt(limit)} m² was found`}. What is the UPRN or certificate number, or is there a smaller certificate?`,
     );
   } else if (exposure.status === 'no_valid_epc') {
     q.push('Is there a newer EPC? The latest one found has expired.');
   } else if (exposure.status === 'check_building_size') {
     q.push(
       a.building_area_m2 === null
-        ? 'What is the floor area of the whole building? The certificate covers 1,000 m² or less.'
-        : 'The building is over 1,000 m² but this certificate covers less. Do other certificates cover the rest?',
+        ? `What is the floor area of the whole building? The certificate covers ${formatInt(limit)} m² or less.`
+        : `The building is over ${formatInt(limit)} m² but this certificate covers less. Do other certificates cover the rest?`,
     );
-  } else if (exposure.status === 'exposed_2031' && a.building_area_m2 !== null && a.building_area_m2 <= 1000) {
+  } else if (exposure.status === 'exposed_2031' && a.building_area_m2 !== null && a.building_area_m2 <= limit) {
     q.push(
       `The certificate records ${formatInt(c.floor_area_m2 ?? 0)} m² but the building area supplied is ${formatInt(a.building_area_m2)} m². Which is right?`,
     );
   }
+  if (sharedWith.length > 0) q.push(`The same certificate is used for ${sharedWith.join(', ')}. Is this one building or two?`);
   if (a.annual_rent_gbp === null) q.push('What is the annual rent?');
   if (a.lease_end === null) q.push('When does the lease end?');
   return q;

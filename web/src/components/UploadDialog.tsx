@@ -1,6 +1,6 @@
 import Papa from 'papaparse';
 import { useEffect, useId, useRef, useState } from 'react';
-import { MAX_FILE_BYTES, MAX_ROWS, type PortfolioRow, type ValidationResult, validateUpload } from '../lib/validateUpload';
+import { decodeCsv, MAX_FILE_BYTES, MAX_ROWS, type PortfolioRow, type ValidationResult, validateUpload } from '../lib/validateUpload';
 import styles from './UploadDialog.module.css';
 
 interface UploadDialogProps {
@@ -57,24 +57,23 @@ export function UploadDialog({ residential = false, open, onClose, onSubmit }: U
     if (!open && d.open) d.close();
   }, [open]);
 
-  const handleFile = (file: File): void => {
+  const handleFile = async (file: File): Promise<void> => {
     setSubmitError(null);
     if (file.size > MAX_FILE_BYTES) {
       setState({ kind: 'failed', fileName: file.name, message: 'The file is larger than 5 MB.' });
       return;
     }
     setState({ kind: 'parsing', fileName: file.name });
-    Papa.parse<Record<string, string>>(file, {
-      header: true,
-      skipEmptyLines: 'greedy',
-      transformHeader: (h) => (h.charCodeAt(0) === 0xfeff ? h.slice(1) : h).trim(), // strip a UTF-8 BOM
-      complete: (res) => {
-        setState({ kind: 'done', fileName: file.name, result: validateUpload(res.meta.fields ?? [], res.data) });
-      },
-      error: (e) => {
-        setState({ kind: 'failed', fileName: file.name, message: e.message });
-      },
-    });
+    try {
+      const res = Papa.parse<Record<string, string>>(decodeCsv(await file.arrayBuffer()), {
+        header: true,
+        skipEmptyLines: 'greedy',
+        transformHeader: (h) => h.trim(),
+      });
+      setState({ kind: 'done', fileName: file.name, result: validateUpload(res.meta.fields ?? [], res.data) });
+    } catch (e) {
+      setState({ kind: 'failed', fileName: file.name, message: e instanceof Error ? e.message : String(e) });
+    }
   };
 
   const result = state.kind === 'done' ? state.result : null;
@@ -144,7 +143,7 @@ export function UploadDialog({ residential = false, open, onClose, onSubmit }: U
             e.preventDefault();
             setDragging(false);
             const f = e.dataTransfer.files[0];
-            if (f) handleFile(f);
+            if (f) void handleFile(f);
           }}
         >
           <span className={styles.dropText}>Choose a CSV file or drop it here</span>
@@ -157,7 +156,7 @@ export function UploadDialog({ residential = false, open, onClose, onSubmit }: U
             className={styles.file}
             onChange={(e) => {
               const f = e.target.files?.[0];
-              if (f) handleFile(f);
+              if (f) void handleFile(f);
               e.target.value = '';
             }}
           />

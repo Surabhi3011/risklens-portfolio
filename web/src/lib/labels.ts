@@ -3,10 +3,10 @@ import type { Asset, ComplianceStatus, ExposureStatus, FloodZone, Likelihood, Pa
 import { milestoneLabel } from './aggregate';
 
 export const STATUS_LABEL: Record<ComplianceStatus, string> = {
-  fails_current: 'Fails now',
+  fails_current: 'Below today’s minimum',
   no_epc: 'No valid EPC',
-  fails_future: 'Fails by deadline',
-  compliant: 'Compliant',
+  fails_future: 'Below future minimum',
+  compliant: 'No shortfall found',
 };
 
 /** Exposure to the proposed 2031 rule. Wording is limited by PLAN-V2.md rule 5. */

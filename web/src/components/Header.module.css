@@ -170,6 +170,9 @@
 }
 
 @media (max-width: 600px) {
+  .header {
+    position: static; /* it would cover a quarter of a phone screen */
+  }
   .inner {
     padding: var(--space-3) var(--space-4);
   }

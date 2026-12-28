@@ -68,7 +68,7 @@ export function buildSummaryPdf(ctx: PdfContext): jsPDF {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
   doc.setTextColor(...TEXT);
-  doc.text('Portfolio screening summary: EPC compliance and flood risk', M, y + 10);
+  doc.text('Portfolio screening summary: EPC and flood risk', M, y + 10);
   doc.setFontSize(8);
   doc.setTextColor(...MUTED);
   const meta = `Generated ${formatDate(ctx.generated ?? new Date())} · Rules as of ${rules.as_of} · ${ctx.sourceLabel} · ${ctx.filterLabel}`;
@@ -77,7 +77,7 @@ export function buildSummaryPdf(ctx: PdfContext): jsPDF {
 
   // KPI boxes
   const cards: [string, string, string][] = [
-    ['ASSETS', formatInt(k.assets), `${formatInt(k.nonCompliant)} non-compliant now or by deadline`],
+    ['ASSETS', formatInt(k.assets), `${formatInt(k.nonCompliant)} short of the required EPC, now or by deadline`],
     ['BELOW EPC C', formatPct(k.belowCPct), `${formatInt(k.belowC)} assets rated D to G`],
     ['IN FLOOD ZONE 3', formatPct(k.zone3Pct), `${formatInt(k.zone3)} assets, rivers and sea`],
     [
@@ -88,7 +88,7 @@ export function buildSummaryPdf(ctx: PdfContext): jsPDF {
     [
       'VALUE EXPOSED',
       formatGbpCompact(k.valueExposed),
-      `Non-compliant, HPI estimate${k.valueUnknown > 0 ? `; ${formatInt(k.valueUnknown)} not valued` : ''}`,
+      `Short of the required EPC, HPI estimate${k.valueUnknown > 0 ? `; ${formatInt(k.valueUnknown)} not valued` : ''}`,
     ],
   ];
   const gap = 3;
@@ -129,7 +129,7 @@ export function buildSummaryPdf(ctx: PdfContext): jsPDF {
   doc.text('Dark bars: rated D to G (below the 2030 domestic threshold). Blue bars: A to C.', M, y + chartH + 5);
 
   const tx = M + chartW + 8;
-  sectionTitle('Non-compliant assets over time', tx, y);
+  sectionTitle('Assets short of the required EPC over time', tx, y);
   let ty = y + 7;
   doc.setFontSize(8.5);
   for (const m of complianceTimeline(assets, rules)) {

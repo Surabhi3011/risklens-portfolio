@@ -99,6 +99,15 @@ describe('commercial matching against the published files', () => {
     expect(a?.candidates.some((c) => c.uprn === null)).toBe(true);
   });
 
+  it('does not select a UPRN match at another postcode, and offers both places', () => {
+    const uprn = pick(`SELECT uprn AS v FROM 'commercial_large.parquet' WHERE postcode IS NOT NULL ORDER BY uprn LIMIT 1`);
+    const other = pick(`SELECT max(postcode) AS v FROM 'commercial_large.parquet'`);
+    const [a] = match([row({ uprn, postcode: other })]);
+    expect(a?.certificate).toBeNull();
+    expect(a?.candidates.some((c) => c.uprn === uprn)).toBe(true);
+    expect(a?.candidates.some((c) => c.postcode === other)).toBe(true);
+  });
+
   it('falls back to postcode candidates for an unknown UPRN, and leaves an unknown postcode with none', () => {
     const postcode = pick(`SELECT postcode AS v FROM 'commercial_large.parquet' WHERE postcode IS NOT NULL ORDER BY postcode LIMIT 1`);
     const [a, b] = match([row({ uprn: '999999999999', postcode }), row({ postcode: 'ZZ99 9ZZ' })]);

@@ -31,6 +31,8 @@ export interface ReportContext {
   illustrative: boolean;
   /** YYYY-MM-DD */
   generated: string;
+  /** Date of the certificate data. rules.as_of is the date validity is judged on, which is later for an upload. */
+  dataDate: string;
 }
 
 type Rgb = [number, number, number];
@@ -211,7 +213,7 @@ function cover(p: Page, ctx: ReportContext, accent: Rgb, client: string): void {
     ['Prepared for', client],
     ...(ctx.settings.preparedBy ? [['Prepared by', ctx.settings.preparedBy] as [string, string]] : []),
     ['Date', formatDate(ctx.generated)],
-    ['Certificate data as of', formatDate(ctx.rules.as_of)],
+    ['Certificate data as of', formatDate(ctx.dataDate)],
     ['Buildings reviewed', formatInt(ctx.reviewed.length)],
   ];
   for (const [k, v] of facts) {
@@ -486,8 +488,8 @@ function exposedBlocks(p: Page, { reviewed, illustrative }: ReportContext): void
   }
 }
 
-function questions(p: Page, { reviewed }: ReportContext): void {
-  const items = reviewed.map((r) => ({ r, qs: openQuestions(r) })).filter((x) => x.qs.length > 0);
+function questions(p: Page, { reviewed, rules }: ReportContext): void {
+  const items = reviewed.map((r) => ({ r, qs: openQuestions(r, rules) })).filter((x) => x.qs.length > 0);
   p.section('Questions to resolve', 'Answers to these would change or complete the results.');
   if (items.length === 0) {
     p.paragraph('None. Every building has a certificate, a rent and a lease end.');
@@ -503,11 +505,11 @@ function questions(p: Page, { reviewed }: ReportContext): void {
   }
 }
 
-function method(p: Page, { reviewed, rules, illustrative }: ReportContext): void {
+function method(p: Page, { reviewed, rules, illustrative, dataDate }: ReportContext): void {
   p.section('Method, sources and limitations');
   p.heading('How buildings are matched');
   p.paragraph(
-    'A building is matched to a certificate by its Unique Property Reference Number (UPRN). Where there is no UPRN match, the user chooses from the certificates over 1,000 m² at the postcode and can confirm the address on the public register. Nothing is chosen automatically, and a neighbouring building is never used as a stand-in.',
+    'A building is matched to a certificate by its Unique Property Reference Number (UPRN). Where there is no UPRN match, or its certificate is at a different postcode from the one supplied, the user chooses from the possible certificates and can confirm the address on the public register. Nothing is chosen automatically, and a neighbouring building is never used as a stand-in.',
   );
   p.heading('What each status means');
   for (const s of [...new Set(reviewed.map((r) => r.exposure.status))]) bullet(p, `${EXPOSURE_LABEL[s]}: ${EXPOSURE_NOTE[s]}`);
@@ -519,7 +521,7 @@ function method(p: Page, { reviewed, rules, illustrative }: ReportContext): void
     'A newer certificate may exist that is not in this data. Check the register before acting.',
     'Exemptions, including the 7-year payback test, have not been assessed. Payback categories on certificates are the energy assessor’s own.',
     'Flood risk is not assessed in this report.',
-    `Certificates are treated as valid or expired as of ${formatDate(rules.as_of)}, for ${String(rules.data_quality.epc_valid_years)} years from their date.`,
+    `Certificates are treated as valid or expired as of ${formatDate(rules.as_of)}, for ${String(rules.data_quality.epc_valid_years)} years from their date. The certificate data itself is from ${formatDate(dataDate)}.`,
     illustrative ? ILLUSTRATIVE_NOTE : 'Rents, lease ends, building areas and tenure are as supplied and have not been checked.',
   ]) {
     bullet(p, t);

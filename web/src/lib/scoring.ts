@@ -54,9 +54,15 @@ export function shiftYears(isoDate: string, years: number): string {
   return `${pad(year, 4)}-${pad(m, 2)}-${pad(day, 2)}`;
 }
 
-/** True if there is no date, or the certificate is more than validYears old at asOf. */
+/** Last valid day: the day before the anniversary, as the EPC register shows it (29 Feb 2016 -> 28 Feb 2026). */
+export function expiryDate(lodgementDate: string, validYears: number): string {
+  const [y, m, d] = lodgementDate.slice(0, 10).split('-').map(Number) as [number, number, number];
+  return new Date(Date.UTC(y + validYears, m - 1, d - 1)).toISOString().slice(0, 10);
+}
+
+/** True if there is no date, or the certificate's last valid day is before asOf. */
 export function isExpired(lodgementDate: string | null, asOf: string, validYears: number): boolean {
-  return lodgementDate === null || lodgementDate.slice(0, 10) < shiftYears(asOf, -validYears);
+  return lodgementDate === null || expiryDate(lodgementDate, validYears) < asOf;
 }
 
 /** True when band is worse (later letter) than minBand. */

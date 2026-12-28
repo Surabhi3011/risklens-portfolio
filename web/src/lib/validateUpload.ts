@@ -48,6 +48,15 @@ export const KNOWN_COLUMNS = [
 export const MAX_ROWS = 5000;
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
+/** Excel's plain "CSV" format is Windows-1252, where "£" is not valid UTF-8. */
+export function decodeCsv(bytes: ArrayBuffer): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+}
+
 const POSTCODE_RE = /^([A-Z]{1,2}[0-9][A-Z0-9]?)\s*([0-9][A-Z]{2})$/;
 
 /** Normalise a UK postcode to ONSPD `pcds` form ("SW1A 1AA"), or null if it doesn't look like one. */
@@ -128,7 +137,7 @@ export function validateUpload(header: readonly string[], records: readonly Reco
     else seen.set(assetId, line);
 
     const uprnRaw = get(r, 'uprn');
-    const uprn = uprnRaw === '' ? null : /^\d{1,12}$/.test(uprnRaw) ? uprnRaw : undefined;
+    const uprn = uprnRaw === '' ? null : /^\d{1,12}$/.test(uprnRaw) ? uprnRaw.replace(/^0+(?=\d)/, '') : undefined; // the data has no leading zeros
     if (uprn === undefined) err('uprn', `UPRN "${uprnRaw}" should be up to 12 digits.`);
 
     const pcRaw = get(r, 'postcode');

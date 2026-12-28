@@ -44,6 +44,9 @@ export function BuildingDialog({ item, rules, illustrative, othersToConfirm, onC
     if (d && !d.open) d.showModal();
   }, []);
 
+  // Closing the native dialog first returns focus to the button that opened it, then onClose unmounts this.
+  const close = (): void => ref.current?.close();
+
   // Moving to another building, or making a choice, replaces the content: start again from the top.
   const bodyRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -68,7 +71,7 @@ export function BuildingDialog({ item, rules, illustrative, othersToConfirm, onC
           </h2>
           <StatusPill status={exposure.status} />
         </div>
-        <button type="button" className={styles.close} onClick={onClose} aria-label="Close building details">
+        <button type="button" className={styles.close} onClick={close} aria-label="Close building details">
           ✕
         </button>
       </header>
@@ -84,14 +87,18 @@ export function BuildingDialog({ item, rules, illustrative, othersToConfirm, onC
             </div>
           ))}
         </dl>
+        {item.sharedWith.length > 0 && (
+          <p className={styles.note}>The same certificate is used for {item.sharedWith.join(', ')}. Check whether this is one building or two.</p>
+        )}
         {illustrative && <p className={styles.muted}>Name, rent, lease and building area are illustrative.</p>}
 
         {choosing && (
           <section>
             <h3 className={styles.h3}>Which certificate is this building?</h3>
             <p className={styles.muted}>
-              {asset.candidates.length === 1 ? 'One certificate' : `${String(asset.candidates.length)} certificates`} over
-              1,000 m² at {asset.postcode}. Open the register to check the address, then select the match.
+              {asset.candidates.length === 1 ? 'One certificate' : `${String(asset.candidates.length)} certificates`} to
+              choose from{asset.uprn && ', because the UPRN did not give a match at the postcode supplied'}. Open the
+              register to check the address, then select the match. If several match, choose the newest.
             </p>
             <ul className={styles.candidates}>
               {asset.candidates.map((x, i) => {
@@ -105,6 +112,7 @@ export function BuildingDialog({ item, rules, illustrative, othersToConfirm, onC
                       <p>
                         <strong>{x.floor_area_m2 === null ? 'Area unknown' : `${formatInt(x.floor_area_m2)} m²`}</strong>
                         {x.property_type && ` · ${x.property_type}`}
+                        {x.postcode && ` · ${x.postcode}`}
                       </p>
                       <p className={styles.muted}>
                         Certificate dated {formatDate(x.lodgement_date)}, {expiry < rules.as_of ? 'expired' : 'valid until'}{' '}
@@ -141,7 +149,7 @@ export function BuildingDialog({ item, rules, illustrative, othersToConfirm, onC
         {c === null && !choosing && (
           <p className={styles.muted}>
             {asset.none_match
-              ? 'You said none of the certificates at this postcode is this building.'
+              ? 'You said none of the possible certificates is this building.'
               : 'No certificate over 1,000 m² was found for the UPRN or postcode. There may still be a smaller one on the register.'}
           </p>
         )}
@@ -227,7 +235,7 @@ export function BuildingDialog({ item, rules, illustrative, othersToConfirm, onC
             {choosing ? 'Skip to next' : 'Next to confirm'} ({othersToConfirm} left)
           </button>
         )}
-        <button type="button" className={styles.secondary} onClick={onClose}>
+        <button type="button" className={styles.secondary} onClick={close}>
           Close
         </button>
       </footer>

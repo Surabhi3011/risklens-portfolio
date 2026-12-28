@@ -23,6 +23,7 @@ from risklens_etl.epc import (
     clean_common_fields,
     forbidden_columns,
     is_expired,
+    withhold_identifying,
     latest_per_key,
     normalise_band,
     normalise_tenure,
@@ -113,7 +114,7 @@ def load_recommendations(cfg: dict[str, Any], keep: set[str]) -> pd.DataFrame:
 
     recs = pd.concat([dom, nondom], ignore_index=True)
     recs["improvement_item"] = pd.to_numeric(recs["improvement_item"], errors="coerce").astype("Int64")
-    recs["summary"] = recs["summary"].str.strip()
+    recs["summary"] = withhold_identifying(recs["summary"].str.strip())
     for col in ("cost_low", "cost_high", "cost_mid"):
         recs[col] = pd.to_numeric(recs[col], errors="coerce")
     return recs[REC_COLUMNS].sort_values(["lmk_key", "improvement_item"]).reset_index(drop=True)

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import Papa from 'papaparse';
 import { describe, expect, it } from 'vitest';
-import { normalisePostcode, parseDate, validateUpload } from './validateUpload';
+import { decodeCsv, normalisePostcode, parseDate, validateUpload } from './validateUpload';
 
 function parse(csv: string): ReturnType<typeof validateUpload> {
   const res = Papa.parse<Record<string, string>>(csv, { header: true, skipEmptyLines: 'greedy' });
@@ -102,6 +102,16 @@ describe('validateUpload', () => {
     );
     expect(r.errors.map((e) => e.column)).toEqual(['building_area_m2', 'annual_rent_gbp', 'lease_end']);
     expect(r.warnings.map((w) => w.message)).toEqual(['UPRN 6 is on lines 3 and 4. Both rows are counted.']);
+  });
+
+  it('reads Excel files saved as Windows-1252 or UTF-8, and UPRNs with leading zeros', () => {
+    const text = 'asset_id,uprn,tenure,annual_rent_gbp\nB1,000025097043,rented,"£100,000"\n';
+    const latin1 = Uint8Array.from(text, (ch) => ch.charCodeAt(0)); // "£" is the single byte A3
+    for (const bytes of [latin1, new TextEncoder().encode(`\ufeff${text}`)]) {
+      const r = parse(decodeCsv(bytes.buffer));
+      expect(r.errors).toEqual([]);
+      expect(r.rows[0]).toMatchObject({ asset_id: 'B1', uprn: '25097043', annual_rent_gbp: 100_000 });
+    }
   });
 
   it('parses ISO and UK dates only', () => {

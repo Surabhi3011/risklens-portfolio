@@ -103,7 +103,7 @@ Recommendations:
 - **Domestic** files give `certificate_number, improvement_item, improvement_summary_text, indicative_cost`, mapped to `lmk_key, improvement_item, summary, indicative_cost`. Cost is a text range such as "£100 - £350", with inconsistent currency symbols. The ETL takes the one or two numbers and parses them to `cost_low`, `cost_high` and `cost_mid`.
 - **Non-domestic** files give `certificate_number, recommendation_item, recommendation, payback_type`. They carry **no cost**, so commercial costs fall back to `fallback_upgrade_cost_gbp.commercial`.
 
-Keep only the latest certificate per **(UPRN, use)** (max `lodgement_date`, ties broken by `lmk_key`). Some UPRNs carry both a domestic and a non-domestic certificate. Certificates without a UPRN are excluded from the per-UPRN table. An EPC is valid for 10 years (`rules.json` `data_quality.epc_valid_years`), so flag `epc_expired` when `lodgement_date` is more than 10 years before `rules.json` `as_of`. A certificate lodged exactly 10 years before is still valid.
+Keep only the latest certificate per **(UPRN, use)** (max `lodgement_date`, ties broken by `lmk_key`). Some UPRNs carry both a domestic and a non-domestic certificate. Certificates without a UPRN are excluded from the per-UPRN table. An EPC is valid for 10 years (`rules.json` `data_quality.epc_valid_years`), and its last valid day is the day before the 10th anniversary, as the register shows it (lodged 5 July 2010, expired 4 July 2020). Flag `epc_expired` when that day is before `rules.json` `as_of`. In the commercial view, uploads are judged as of today instead.
 
 ### 3.2 Portfolio CSV (demo sample and client upload)
 
