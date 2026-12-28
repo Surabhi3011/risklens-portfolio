@@ -170,7 +170,7 @@ All hard rules in `CLAUDE.md` stay: open data only, no backend, no published add
 **C2. Launch**
 - [x] Add a short panel: what you get, how it works, who it is for, limitations, and one button: "Request a sample for one of your buildings" (email link, no backend).
 - [x] Update the README, screenshot, footer and data attributions. Remove "client-acquisition demo" and "fictional working name" from public text.
-- [ ] Merge to `main`, then check the live site in a private window and download the live PDF.
+- [x] Merge to `main`, then check the live site in a private window and download the live PDF.
 
 **GATE 3 (Tuesday, 21:00):** live, verified and ready to send.
 

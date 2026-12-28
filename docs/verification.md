@@ -159,3 +159,5 @@ Lighthouse on the production build afterwards:
 - **Published text:** no street addresses found. 200 recommendation texts with an assessor's phone or email, and 5 naming a building, are now withheld.
 
 Not covered: screen readers, browsers other than Chromium, and candidates without a UPRN that a newer certificate may have replaced (the dialog tells the user to choose the newest).
+
+**Live check after merging (28 December 2026):** the sample PDF, rules and main data files on the live site are byte-identical to the commit. A three-row test upload matched correctly, including a UPRN at the wrong postcode being held for confirmation, and the PDF report built. The first match took 10 s while the database engine downloaded. No console errors in either view.
