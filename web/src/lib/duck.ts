@@ -13,7 +13,8 @@ import ehWasm from '@duckdb/duckdb-wasm/dist/duckdb-eh.wasm?url';
 import mvpWasm from '@duckdb/duckdb-wasm/dist/duckdb-mvp.wasm?url';
 import ehWorker from '@duckdb/duckdb-wasm/dist/duckdb-browser-eh.worker.js?url';
 import mvpWorker from '@duckdb/duckdb-wasm/dist/duckdb-browser-mvp.worker.js?url';
-import type { PortfolioAsset, Rules } from '../types';
+import type { CommercialAsset, PortfolioAsset, Rules } from '../types';
+import { MATCH_SQL, toCommercialAssets } from './commercialMatch';
 import { enrichRow, type EnrichSummary, type HpiLookup, type JoinedRow, summarise } from './enrich';
 import type { PortfolioRow } from './validateUpload';
 
@@ -22,7 +23,14 @@ const BUNDLES: DuckDBBundles = {
   eh: { mainModule: ehWasm, mainWorker: ehWorker },
 };
 
-const PARQUET_FILES = ['uprn_epc.parquet', 'uprn_flood.parquet', 'postcode_lookup.parquet', 'hpi.parquet'] as const;
+const PARQUET_FILES = [
+  'uprn_epc.parquet',
+  'uprn_flood.parquet',
+  'postcode_lookup.parquet',
+  'hpi.parquet',
+  'commercial_large.parquet',
+  'commercial_large_no_uprn.parquet',
+] as const;
 
 let dbPromise: Promise<AsyncDuckDB> | null = null;
 
@@ -60,8 +68,7 @@ SELECT u.idx,
   e.top3_recs AS epc_top3_recs, e.rec_costs_mid AS epc_rec_costs_mid, e.postcode AS epc_postcode,
   f.lat AS f_lat, f.lon AS f_lon, f.la_code AS f_la_code, f.rofrs AS f_rofrs, f.zone AS f_zone, f.rofsw AS f_rofsw,
   p.lat AS p_lat, p.lon AS p_lon, p.la_code AS p_la_code, p.rofrs AS p_rofrs, p.zone AS p_zone, p.rofsw AS p_rofsw,
-  p.median_band_residential AS p_median_band_residential, p.median_lodgement_residential AS p_median_lodgement_residential,
-  p.median_band_commercial AS p_median_band_commercial, p.median_lodgement_commercial AS p_median_lodgement_commercial
+  p.median_band_residential AS p_median_band_residential, p.median_lodgement_residential AS p_median_lodgement_residential
 FROM upload u
 LEFT JOIN read_parquet('uprn_epc.parquet') e ON e.uprn = u.uprn AND e.use = u.use
 LEFT JOIN read_parquet('uprn_flood.parquet') f ON f.uprn = u.uprn
@@ -71,6 +78,26 @@ ORDER BY u.idx`;
 async function rows(conn: AsyncDuckDBConnection, sql: string): Promise<Record<string, unknown>[]> {
   const table = await conn.query(sql);
   return table.toArray().map((r: { toJSON: () => Record<string, unknown> }) => r.toJSON());
+}
+
+async function loadKeys(db: AsyncDuckDB, conn: AsyncDuckDBConnection, input: readonly PortfolioRow[]): Promise<void> {
+  const keys = input.map((r, idx) => ({ idx, uprn: r.uprn, postcode: r.postcode, use: r.use }));
+  await db.registerFileText('upload.json', JSON.stringify(keys));
+  await conn.query(`CREATE OR REPLACE TABLE upload AS
+    SELECT * FROM read_json('upload.json', format = 'array',
+      columns = {idx: 'INTEGER', uprn: 'VARCHAR', postcode: 'VARCHAR', use: 'VARCHAR'})`);
+}
+
+/** Match commercial rows to certificates: by UPRN, else list the certificates at the postcode for the user to choose from. */
+export async function matchCommercial(input: readonly PortfolioRow[]): Promise<CommercialAsset[]> {
+  const db = await warmUp();
+  const conn = await db.connect();
+  try {
+    await loadKeys(db, conn, input);
+    return toCommercialAssets(input, await rows(conn, MATCH_SQL));
+  } finally {
+    await conn.close();
+  }
 }
 
 export interface EnrichResult {
@@ -88,11 +115,7 @@ export async function enrichUpload(
   const db = await warmUp();
   const conn = await db.connect();
   try {
-    const keys = input.map((r, idx) => ({ idx, uprn: r.uprn, postcode: r.postcode, use: r.use }));
-    await db.registerFileText('upload.json', JSON.stringify(keys));
-    await conn.query(`CREATE OR REPLACE TABLE upload AS
-      SELECT * FROM read_json('upload.json', format = 'array',
-        columns = {idx: 'INTEGER', uprn: 'VARCHAR', postcode: 'VARCHAR', use: 'VARCHAR'})`);
+    await loadKeys(db, conn, input);
 
     const hpi: HpiLookup = new Map(
       (await rows(conn, `SELECT la_code, property_type, avg_price FROM read_parquet('hpi.parquet')`)).map((r) => [
@@ -127,8 +150,6 @@ export async function enrichUpload(
         p_rofsw: toStr(r.p_rofsw),
         p_median_band_residential: toStr(r.p_median_band_residential),
         p_median_lodgement_residential: toStr(r.p_median_lodgement_residential),
-        p_median_band_commercial: toStr(r.p_median_band_commercial),
-        p_median_lodgement_commercial: toStr(r.p_median_lodgement_commercial),
       };
       const row = input[toNum(r.idx) ?? -1];
       if (!row) throw new Error('join returned an unknown row index');

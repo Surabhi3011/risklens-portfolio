@@ -1,6 +1,7 @@
-// Brand settings. PLAN.md P0.5 (final name and accent colour) is still open; RiskLens Portfolio is the working name.
+// Brand settings. RiskLens 2031 is the working name (PLAN-V2.md section 2).
 export const brand = {
-  name: 'RiskLens Portfolio',
-  tagline: 'EPC compliance and flood-risk screening on open data',
+  name: 'RiskLens 2031',
+  tagline: 'See which commercial buildings are exposed to the proposed 2031 EPC B rule',
+  residentialTagline: 'EPC compliance and flood-risk screening on open data',
   accent: '#1f5f8b',
 } as const;

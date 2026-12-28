@@ -1,0 +1,29 @@
+.pill {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.red {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.amber {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.green {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.grey {
+  background: var(--bg);
+  color: var(--muted);
+}

@@ -105,6 +105,7 @@
   gap: var(--space-2);
 }
 
+.link,
 .ghost,
 .primary {
   display: inline-flex;
@@ -121,6 +122,17 @@
     background-color 150ms var(--ease),
     border-color 150ms var(--ease),
     color 150ms var(--ease);
+}
+
+.link {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
 }
 
 .ghost {

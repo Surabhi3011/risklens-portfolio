@@ -1,8 +1,11 @@
-import { FileSpreadsheet, FileText, ScanSearch, Upload } from 'lucide-react';
+import { ArrowLeftRight, FileSpreadsheet, FileText, ScanSearch, Upload } from 'lucide-react';
 import { brand } from '../config/brand';
 import styles from './Header.module.css';
 
 interface HeaderProps {
+  /** The V1 residential demo rather than the commercial review. */
+  residential?: boolean;
+  onSwitchView?: () => void;
   asOf: string | null;
   uploaded?: boolean;
   onUpload?: () => void;
@@ -13,7 +16,7 @@ interface HeaderProps {
 
 const ICON = { size: 16, strokeWidth: 2, 'aria-hidden': true } as const;
 
-export function Header({ asOf, uploaded = false, onUpload, onExportCsv, onExportPdf, exporting = false }: HeaderProps) {
+export function Header({ residential = false, onSwitchView, asOf, uploaded = false, onUpload, onExportCsv, onExportPdf, exporting = false }: HeaderProps) {
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
@@ -23,19 +26,25 @@ export function Header({ asOf, uploaded = false, onUpload, onExportCsv, onExport
           </span>
           <div className={styles.titles}>
             <h1 className={styles.brand}>{brand.name}</h1>
-            <p className={styles.tagline}>{brand.tagline}</p>
+            <p className={styles.tagline}>{residential ? brand.residentialTagline : brand.tagline}</p>
           </div>
         </div>
 
         <div className={styles.meta}>
           <span className={`${styles.badge} ${uploaded ? styles.badgeUpload : ''}`}>
             <span className={styles.dot} aria-hidden="true" />
-            {uploaded ? 'Uploaded portfolio' : 'Demo portfolio'}
+            {uploaded ? 'Uploaded portfolio' : residential ? 'Demo portfolio' : 'Sample portfolio'}
           </span>
           <span className={styles.asOf}>Rules as of {asOf ?? '…'}</span>
         </div>
 
         <div className={styles.actions}>
+          {onSwitchView && (
+            <button type="button" className={styles.link} onClick={onSwitchView}>
+              <ArrowLeftRight {...ICON} />
+              <span>{residential ? 'Commercial review' : 'Residential demo'}</span>
+            </button>
+          )}
           {(onExportCsv ?? onExportPdf) && (
             <span className={styles.group} role="group" aria-label="Export the current selection">
               {onExportCsv && (

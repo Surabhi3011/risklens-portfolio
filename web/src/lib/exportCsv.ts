@@ -5,7 +5,7 @@ import type { Asset, Rules } from '../types';
 /** Spreadsheet apps execute cells starting with these characters as formulas; prefix them so they stay text. */
 const FORMULA_START = /^[=+\-@\t\r]/;
 
-function safe(v: string | number | boolean | null): string | number | boolean | null {
+export function safe(v: string | number | boolean | null): string | number | boolean | null {
   return typeof v === 'string' && FORMULA_START.test(v) ? `'${v}` : v;
 }
 
@@ -125,7 +125,7 @@ export function downloadBlob(blob: Blob, fileName: string): void {
 }
 
 /** File-name stamp from the rules date and today, e.g. "risklens_assets_2026-11-10.csv". */
-export function exportFileName(kind: 'assets' | 'summary', ext: 'csv' | 'pdf', today = new Date()): string {
+export function exportFileName(kind: 'assets' | 'summary' | 'exposure' | '2031_report', ext: 'csv' | 'pdf', today = new Date()): string {
   const d = `${String(today.getFullYear())}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   return `risklens_${kind}_${d}.${ext}`;
 }

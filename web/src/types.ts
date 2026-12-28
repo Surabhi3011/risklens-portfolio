@@ -132,6 +132,23 @@ export interface ExposureInput {
   lease_end: string | null; // YYYY-MM-DD
 }
 
+/** A commercial building under review: the client's own facts plus the certificate selected for it. */
+export interface CommercialAsset {
+  asset_id: string;
+  asset_name: string | null;
+  uprn: string | null;
+  postcode: string | null;
+  tenure: Tenure;
+  building_area_m2: number | null;
+  annual_rent_gbp: number | null;
+  lease_end: string | null;
+  certificate: CommercialCertificate | null;
+  /** Certificates at the postcode, offered when the UPRN gave no match. Never selected automatically. */
+  candidates: CommercialCertificate[];
+  /** The user said none of the candidates is their building. */
+  none_match: boolean;
+}
+
 export interface Exposure {
   status: ExposureStatus;
   /** Last day the certificate is valid; null without a certificate. */

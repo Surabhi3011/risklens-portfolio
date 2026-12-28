@@ -112,10 +112,16 @@ Keep only the latest certificate per **(UPRN, use)** (max `lodgement_date`, ties
 | asset_id | string | yes | e.g. `RL-0001` |
 | uprn | string | preferred | numeric string |
 | postcode | string | if no UPRN | normalised to `pcds` format |
-| use | enum `residential` \| `commercial` | yes | |
+| use | enum `residential` \| `commercial` | optional | blank means commercial (V2) |
 | tenure | enum `rented` \| `owner_occupied` | yes | MEES applies only to rented |
 | floor_area_m2 | number | optional | falls back to EPC value |
 | value_gbp | number | optional | overrides the HPI estimate |
+| asset_name | string | optional | V2, commercial: name shown in the report |
+| building_area_m2 | number | optional | V2, commercial: whole building, not one unit |
+| annual_rent_gbp | number | optional | V2, commercial: 0 is allowed (vacant), blank means unknown |
+| lease_end | date | optional | V2, commercial: `YYYY-MM-DD` or `DD/MM/YYYY` |
+
+In V2 a blank `use` means commercial. Commercial rows are matched by UPRN, or the user picks a certificate at the postcode (`commercialMatch.ts`). They never get a postcode median, in either view.
 
 ### 3.3 Enriched asset (GeoJSON feature properties, TS type `Asset`)
 

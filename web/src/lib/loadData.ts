@@ -36,6 +36,8 @@ export function parsePortfolio(raw: unknown): PortfolioAsset[] {
   });
 }
 
+export const loadRules = async (): Promise<Rules> => parseRules(await fetchJson(DATA_URLS.rules));
+
 export async function loadAll(): Promise<{ rules: Rules; assets: PortfolioAsset[] }> {
   const [rules, portfolio] = await Promise.all([fetchJson(DATA_URLS.rules), fetchJson(DATA_URLS.portfolio)]);
   return { rules: parseRules(rules), assets: parsePortfolio(portfolio) };

@@ -10,6 +10,11 @@ export interface PortfolioRow {
   tenure: Tenure;
   floor_area_m2: number | null;
   value_gbp: number | null;
+  // V2, commercial only
+  asset_name: string | null;
+  building_area_m2: number | null;
+  annual_rent_gbp: number | null;
+  lease_end: string | null; // YYYY-MM-DD
 }
 
 export interface RowIssue {
@@ -27,7 +32,19 @@ export interface ValidationResult {
   totalRows: number;
 }
 
-export const KNOWN_COLUMNS = ['asset_id', 'uprn', 'postcode', 'use', 'tenure', 'floor_area_m2', 'value_gbp'] as const;
+export const KNOWN_COLUMNS = [
+  'asset_id',
+  'uprn',
+  'postcode',
+  'use',
+  'tenure',
+  'floor_area_m2',
+  'value_gbp',
+  'asset_name',
+  'building_area_m2',
+  'annual_rent_gbp',
+  'lease_end',
+] as const;
 export const MAX_ROWS = 5000;
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
@@ -40,7 +57,7 @@ export function normalisePostcode(raw: string): string | null {
 }
 
 function parseUse(v: string): Use | null {
-  const s = v.trim().toLowerCase();
+  const s = v.trim().toLowerCase() || 'commercial'; // V2 default
   return s === 'residential' || s === 'commercial' ? s : null;
 }
 
@@ -49,12 +66,23 @@ function parseTenure(v: string): Tenure | null {
   return s === 'rented' || s === 'owner_occupied' ? s : null;
 }
 
+/** YYYY-MM-DD or DD/MM/YYYY (how Excel saves UK dates) to YYYY-MM-DD. Null when it isn't a real date. */
+export function parseDate(v: string): string | null {
+  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+  const uk = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(v);
+  const [y, m, d] = iso ? [iso[1], iso[2], iso[3]] : uk ? [uk[3], uk[2], uk[1]] : [];
+  if (!y || !m || !d) return null;
+  const date = new Date(Date.UTC(Number(y), Number(m) - 1, Number(d)));
+  // Date rolls 31 February over to March, so check that it round-trips.
+  return date.getUTCMonth() + 1 === Number(m) && date.getUTCDate() === Number(d) ? date.toISOString().slice(0, 10) : null;
+}
+
 /** Positive number, allowing "£" and thousands separators. Returns undefined when blank, NaN when invalid. */
-function parseAmount(v: string | undefined): number | undefined {
+function parseAmount(v: string | undefined, allowZero = false): number | undefined {
   const s = (v ?? '').trim().replace(/^£/, '').replace(/,/g, '');
   if (s === '') return undefined;
   const n = Number(s);
-  return Number.isFinite(n) && n > 0 ? n : Number.NaN;
+  return Number.isFinite(n) && (n > 0 || (allowZero && n === 0)) ? n : Number.NaN;
 }
 
 /**
@@ -66,7 +94,7 @@ export function validateUpload(header: readonly string[], records: readonly Reco
   const warnings: RowIssue[] = [];
   const cols = header.map((h) => h.trim().toLowerCase());
 
-  const missing = (['asset_id', 'use', 'tenure'] as const).filter((c) => !cols.includes(c));
+  const missing = (['asset_id', 'tenure'] as const).filter((c) => !cols.includes(c));
   for (const c of missing) errors.push({ line: 0, column: c, message: `Missing required column "${c}".` });
   if (!cols.includes('uprn') && !cols.includes('postcode')) {
     errors.push({ line: 0, column: null, message: 'The file needs a "uprn" column, a "postcode" column, or both.' });
@@ -86,6 +114,7 @@ export function validateUpload(header: readonly string[], records: readonly Reco
 
   const rows: PortfolioRow[] = [];
   const seen = new Map<string, number>();
+  const seenUprn = new Map<string, number>();
   records.forEach((r, i) => {
     const line = i + 2;
     const rowErrors: RowIssue[] = [];
@@ -120,6 +149,18 @@ export function validateUpload(header: readonly string[], records: readonly Reco
     const value = parseAmount(get(r, 'value_gbp'));
     if (Number.isNaN(value)) err('value_gbp', `value_gbp must be a positive number (got "${get(r, 'value_gbp')}").`);
 
+    const building = parseAmount(get(r, 'building_area_m2'));
+    if (Number.isNaN(building)) err('building_area_m2', `building_area_m2 must be a positive number (got "${get(r, 'building_area_m2')}").`);
+    const rent = parseAmount(get(r, 'annual_rent_gbp'), true);
+    if (Number.isNaN(rent)) err('annual_rent_gbp', `annual_rent_gbp must be a number, 0 or more (got "${get(r, 'annual_rent_gbp')}").`);
+    const leaseRaw = get(r, 'lease_end');
+    const lease = leaseRaw === '' ? null : parseDate(leaseRaw);
+    if (leaseRaw !== '' && lease === null) err('lease_end', `lease_end must be a date like 2028-03-24 or 24/03/2028 (got "${leaseRaw}").`);
+
+    if (uprn && seenUprn.has(uprn)) {
+      warnings.push({ line, column: 'uprn', message: `UPRN ${uprn} is on lines ${String(seenUprn.get(uprn))} and ${String(line)}. Both rows are counted.` });
+    } else if (uprn) seenUprn.set(uprn, line);
+
     if (rowErrors.length > 0 || use === null || tenure === null || uprn === undefined) {
       errors.push(...rowErrors);
       return;
@@ -132,6 +173,10 @@ export function validateUpload(header: readonly string[], records: readonly Reco
       tenure,
       floor_area_m2: area ?? null,
       value_gbp: value ?? null,
+      asset_name: get(r, 'asset_name') || null,
+      building_area_m2: building ?? null,
+      annual_rent_gbp: rent ?? null,
+      lease_end: lease,
     });
   });
 

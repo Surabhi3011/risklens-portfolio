@@ -133,11 +133,11 @@ All hard rules in `CLAUDE.md` stay: open data only, no backend, no published add
 - *Done when:* there is at least one unit test per status, plus boundary tests on area and expiry dates.
 
 **B2. Upload that works for a real client**
-- [ ] New optional columns: `asset_name, building_area_m2, annual_rent_gbp, lease_end`. `use` defaults to commercial. Old V1 files still work.
-- [ ] Match by UPRN. If there is none, find certificates over 1,000 m² in that postcode and let the user choose from floor area, type, band and date.
-- [ ] Each candidate links to its page on the public EPC register, where the address can be confirmed. RiskLens itself never displays addresses from the data.
-- [ ] Never auto-select, even with a single candidate. Show "3 of 20 need confirming".
-- [ ] State clearly: "Your file is processed in your browser and is not uploaded to us."
+- [x] New optional columns: `asset_name, building_area_m2, annual_rent_gbp, lease_end`. `use` defaults to commercial. Old V1 files still work.
+- [x] Match by UPRN. If there is none, find certificates over 1,000 m² in that postcode and let the user choose from floor area, type, band and date.
+- [x] Each candidate links to its page on the public EPC register, where the address can be confirmed. RiskLens itself never displays addresses from the data.
+- [x] Never auto-select, even with a single candidate. Show "3 of 20 need confirming".
+- [x] State clearly: "Your file is processed in your browser and is not uploaded to us."
 - *Done when:* a 25-row file with postcodes only can be matched, scored and exported.
 
 **B3. The commercial dashboard**
