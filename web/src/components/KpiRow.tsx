@@ -13,6 +13,8 @@ export interface Card {
   value: string;
   note: string;
   icon: LucideIcon;
+  /** The headline figure, on the accent colour. */
+  lead?: boolean;
 }
 
 export function KpiRow({ assets }: KpiRowProps) {
@@ -55,8 +57,8 @@ export function KpiRow({ assets }: KpiRowProps) {
 export function KpiCards({ cards }: { cards: readonly Card[] }) {
   return (
     <section className={styles.row} aria-label="Portfolio key figures">
-      {cards.map(({ label, value, note, icon: Icon }) => (
-        <div key={label} className={styles.card}>
+      {cards.map(({ label, value, note, icon: Icon, lead }) => (
+        <div key={label} className={lead ? `${styles.card} ${styles.lead}` : styles.card}>
           <div className={styles.top}>
             <p className={styles.label}>{label}</p>
             <span className={styles.icon} aria-hidden="true">

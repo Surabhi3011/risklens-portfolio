@@ -35,6 +35,15 @@
   text-align: right;
 }
 
+.chevron {
+  flex: none;
+  color: var(--subtle);
+}
+
+.row:hover .chevron {
+  color: var(--accent);
+}
+
 .text {
   flex: 1;
   min-width: 0;
@@ -63,9 +72,16 @@
 
 @media (max-width: 480px) {
   .row {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1.25rem 1fr auto;
+    gap: var(--space-1) var(--space-3);
+    padding-block: var(--space-3);
   }
-  .text {
-    flex-basis: 70%;
+  .row > :nth-child(3) {
+    grid-area: 2 / 2;
+    justify-self: start;
+  }
+  .chevron {
+    grid-area: 1 / 3;
   }
 }

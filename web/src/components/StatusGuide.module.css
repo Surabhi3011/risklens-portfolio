@@ -1,0 +1,28 @@
+.guide {
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-sm);
+}
+
+.guide summary {
+  display: list-item;
+  padding: var(--space-3) var(--space-4);
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.guide summary:focus-visible {
+  outline-offset: -2px;
+}
+
+.guide dl {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.guide dd {
+  margin: var(--space-1) 0 0;
+  color: var(--muted);
+}

@@ -13,14 +13,14 @@ interface HeaderProps {
   onUpload?: () => void;
   onExportCsv?: () => void;
   onExportPdf?: () => void;
-  /** Commercial view: opens the report settings. */
-  onReport?: () => void;
+  /** Another upload button is on the page, so this one steps back. */
+  quietUpload?: boolean;
   exporting?: boolean;
 }
 
 const ICON = { size: 16, strokeWidth: 2, 'aria-hidden': true } as const;
 
-export function Header({ residential = false, onSwitchView, onContact, asOf = null, uploaded = false, onUpload, onExportCsv, onExportPdf, onReport, exporting = false }: HeaderProps) {
+export function Header({ residential = false, onSwitchView, onContact, asOf = null, uploaded = false, onUpload, onExportCsv, onExportPdf, quietUpload = false, exporting = false }: HeaderProps) {
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
@@ -45,7 +45,7 @@ export function Header({ residential = false, onSwitchView, onContact, asOf = nu
           </div>
         )}
 
-        <div className={styles.actions}>
+        <nav className={styles.nav} aria-label="Site">
           {!residential && (
             <a className={styles.link} href={`${import.meta.env.BASE_URL}sample-report.pdf`} target="_blank" rel="noreferrer">
               <FileText {...ICON} />
@@ -71,6 +71,9 @@ export function Header({ residential = false, onSwitchView, onContact, asOf = nu
               Contact
             </a>
           )}
+        </nav>
+
+        <div className={residential ? `${styles.actions} ${styles.wide}` : styles.actions}>
           {(onExportCsv ?? onExportPdf) && (
             <span className={styles.group} role="group" aria-label="Export the current selection">
               {onExportCsv && (
@@ -87,14 +90,8 @@ export function Header({ residential = false, onSwitchView, onContact, asOf = nu
               )}
             </span>
           )}
-          {onReport && (
-            <button type="button" className={styles.ghost} onClick={onReport}>
-              <FileText {...ICON} />
-              <span>Build report</span>
-            </button>
-          )}
           {onUpload && (
-            <button type="button" className={styles.primary} onClick={onUpload}>
+            <button type="button" className={quietUpload ? `${styles.ghost} ${styles.quiet}` : styles.primary} onClick={onUpload}>
               <Upload {...ICON} />
               <span>Upload portfolio</span>
             </button>

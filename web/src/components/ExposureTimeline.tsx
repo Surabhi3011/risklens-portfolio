@@ -1,10 +1,14 @@
+import { useState } from 'react';
 import { assetLabel, type ReviewedAsset, TIMELINE_YEARS, timelinePosition } from '../lib/exposurePortfolio';
 import { proposedRule } from '../lib/exposure';
 import { formatDate } from '../lib/format';
 import { EXPOSURE_LABEL } from '../lib/labels';
 import type { Rules } from '../types';
 import styles from './ExposureTimeline.module.css';
+import { ShowAll } from './ShowAll';
 import { StatusPill } from './StatusPill';
+
+const LIMIT = 10;
 
 type Kind = 'lease' | 'epc';
 
@@ -18,6 +22,7 @@ function Marker({ kind }: { kind: Kind }) {
 
 /** One row per building: when its lease ends and its EPC expires, against the proposed 2031 rule. */
 export function ExposureTimeline({ reviewed, rules, onSelect }: { reviewed: readonly ReviewedAsset[]; rules: Rules; onSelect: (id: string) => void }) {
+  const [expanded, setExpanded] = useState(false);
   const rulePos = timelinePosition(proposedRule(rules).deadline);
   const ruleStyle = { left: `${String((rulePos.side === 'in' ? rulePos.fraction : 1) * 100)}%` };
 
@@ -43,7 +48,7 @@ export function ExposureTimeline({ reviewed, rules, onSelect }: { reviewed: read
         </span>
       </div>
       <ul className={styles.rows}>
-        {reviewed.map((r) => {
+        {(expanded ? reviewed : reviewed.slice(0, LIMIT)).map((r) => {
           const { asset, exposure } = r;
           const dates: { kind: Kind; date: string; text: string }[] = [];
           if (asset.lease_end) dates.push({ kind: 'lease', date: asset.lease_end, text: `Lease ends ${formatDate(asset.lease_end)}` });
@@ -93,6 +98,14 @@ export function ExposureTimeline({ reviewed, rules, onSelect }: { reviewed: read
           );
         })}
       </ul>
+      <ShowAll
+        total={reviewed.length}
+        limit={LIMIT}
+        expanded={expanded}
+        onToggle={() => {
+          setExpanded(!expanded);
+        }}
+      />
     </div>
   );
 }

@@ -25,7 +25,8 @@
 
 /* Commercial view: the timeline needs a little more width than the V1 map. */
 .gridWide {
-  grid-template-columns: 5fr 3fr;
+  grid-template-columns: 3fr 5fr;
+  align-items: start;
 }
 
 /* Commercial view: timeline with the budget below it. */

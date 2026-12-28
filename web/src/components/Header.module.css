@@ -10,7 +10,7 @@
 .inner {
   display: flex;
   align-items: center;
-  gap: var(--space-3) var(--space-5);
+  gap: var(--space-3) var(--space-4);
   flex-wrap: wrap;
   max-width: 96rem;
   margin: 0 auto;
@@ -94,6 +94,7 @@
   font-variant-numeric: tabular-nums;
 }
 
+.nav,
 .actions {
   display: flex;
   align-items: center;
@@ -180,7 +181,20 @@
   .tagline {
     display: none;
   }
-  .actions {
+  .quiet {
+    display: none; /* the page's own upload button is directly below */
+  }
+  .nav {
+    order: 1;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .link {
+    min-height: 2.75rem;
+    padding: 0;
+  }
+  .wide {
+    order: 2;
     width: 100%;
     flex-wrap: wrap;
   }
@@ -195,7 +209,7 @@
   .primary {
     min-height: 2.75rem; /* 44px touch targets */
   }
-  .primary {
+  .wide .primary {
     width: 100%;
     justify-content: center;
   }

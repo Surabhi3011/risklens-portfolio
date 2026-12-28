@@ -9,10 +9,12 @@ import { ExposureKpis } from './components/ExposureKpis';
 import { ExposureTimeline } from './components/ExposureTimeline';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
+import { Intro } from './components/Intro';
 import { PanelHeader } from './components/PanelHeader';
 import { PriorityList } from './components/PriorityList';
 import { ReportDialog } from './components/ReportDialog';
 import { RuleNote } from './components/RuleNote';
+import { StatusGuide } from './components/StatusGuide';
 import { UploadDialog } from './components/UploadDialog';
 import { brand } from './config/brand';
 import { buildExposureCsv } from './lib/commercialCsv';
@@ -79,6 +81,10 @@ export default function CommercialApp({ onSwitchView, onContact }: { onSwitchVie
     downloadBlob(doc.output('blob'), exportFileName(report === 'all' ? '2031_report' : 'one_page', 'pdf'));
   };
 
+  const openUpload = (): void => {
+    setUploadOpen(true);
+  };
+
   return (
     <div className={styles.shell}>
       <a className={styles.skip} href="#priority-list">
@@ -87,15 +93,8 @@ export default function CommercialApp({ onSwitchView, onContact }: { onSwitchVie
       <Header
         onSwitchView={onSwitchView}
         onContact={onContact}
-        onExportCsv={() => {
-          if (rules) downloadText(buildExposureCsv(reviewed, rules, illustrative), exportFileName('exposure', 'csv'), 'text/csv');
-        }}
-        onReport={() => {
-          setReport('all');
-        }}
-        onUpload={() => {
-          setUploadOpen(true);
-        }}
+        onUpload={openUpload}
+        quietUpload={illustrative}
       />
       <main className={styles.main}>
         {error && (
@@ -105,20 +104,32 @@ export default function CommercialApp({ onSwitchView, onContact }: { onSwitchVie
         )}
         {rules && dataRules && (
           <>
+            {illustrative && <Intro onUpload={openUpload} />}
             <ConfirmBanner
               source={source}
               asOf={dataRules.as_of}
               toConfirm={toConfirm.length}
               onConfirm={nextToConfirm}
               onBackToSample={showSample}
+              onExportCsv={() => {
+                downloadText(buildExposureCsv(reviewed, rules, illustrative), exportFileName('exposure', 'csv'), 'text/csv');
+              }}
+              onReport={() => {
+                setReport('all');
+              }}
             />
             <ExposureKpis reviewed={reviewed} illustrative={illustrative} />
             <div className={`${styles.grid} ${styles.gridWide}`}>
+              <section className={styles.panel} aria-label="Priority list" id="priority-list" tabIndex={-1}>
+                <PanelHeader icon={ListOrdered} title="What to look at first" subtitle="By status, then lease end, then rent. Choose a building for its details" />
+                <PriorityList items={priorityList(reviewed)} onSelect={select} />
+                <StatusGuide />
+              </section>
               <div className={styles.side}>
                 <section className={styles.panel} aria-label="Timeline">
                   <PanelHeader
                     icon={CalendarRange}
-                    title="Timeline, 2027 to 2031"
+                    title="When leases and certificates end"
                     subtitle={illustrative ? 'Lease ends are illustrative; EPC dates are real' : 'Lease ends and EPC expiry against the proposed rule'}
                   />
                   <ExposureTimeline reviewed={reviewed} rules={rules} onSelect={select} />
@@ -128,10 +139,6 @@ export default function CommercialApp({ onSwitchView, onContact }: { onSwitchVie
                   <BudgetPanel reviewed={reviewed} rates={rates} onChange={setRates} />
                 </section>
               </div>
-              <section className={styles.panel} aria-label="Priority list" id="priority-list" tabIndex={-1}>
-                <PanelHeader icon={ListOrdered} title="Which first" subtitle="By status, then lease end, then rent" />
-                <PriorityList items={priorityList(reviewed)} onSelect={select} />
-              </section>
             </div>
             <AboutPanel />
             <RuleNote />

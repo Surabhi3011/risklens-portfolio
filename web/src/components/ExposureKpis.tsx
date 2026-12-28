@@ -8,12 +8,12 @@ export function ExposureKpis({ reviewed, illustrative }: { reviewed: readonly Re
   return (
     <KpiCards
       cards={[
-        { label: 'Buildings reviewed', value: formatInt(k.buildings), note: 'Commercial, in England and Wales', icon: Building2 },
         {
           label: 'Exposed to 2031',
-          value: formatInt(k.exposed),
-          note: `Over 1,000 m² and rated C to E. ${formatInt(k.belowMinimum)} more below today’s minimum`,
+          value: `${formatInt(k.exposed)} of ${formatInt(k.buildings)}`,
+          note: `Over 1,000 m² and rated C to E${k.belowMinimum > 0 ? `. ${formatInt(k.belowMinimum)} more below today’s minimum` : ''}`,
           icon: TriangleAlert,
+          lead: true,
         },
         {
           label: 'Annual rent exposed',
@@ -26,15 +26,19 @@ export function ExposureKpis({ reviewed, illustrative }: { reviewed: readonly Re
         {
           label: 'EPCs expiring before 2031',
           value: formatInt(k.expiringBefore2031),
-          note: `${formatInt(k.expired)} more already expired`,
+          note: k.expired > 0 ? `${formatInt(k.expired)} more already expired` : 'None already expired',
           icon: CalendarClock,
         },
         {
           label: 'Need confirmation',
           value: formatInt(k.unmatched + k.checkSize),
-          note: `${formatInt(k.unmatched)} without a certificate, ${formatInt(k.checkSize)} building size to check`,
+          note:
+            [k.unmatched > 0 && `${formatInt(k.unmatched)} without a certificate`, k.checkSize > 0 && `${formatInt(k.checkSize)} building size to check`]
+              .filter(Boolean)
+              .join(', ') || 'Nothing to confirm',
           icon: CircleHelp,
         },
+        { label: 'Buildings reviewed', value: formatInt(k.buildings), note: 'Commercial, in England and Wales', icon: Building2 },
       ]}
     />
   );
