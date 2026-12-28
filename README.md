@@ -89,7 +89,7 @@ Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/).
 cd etl
 uv sync
 uv run python scripts/00_fetch_raw.py      # boundaries + EA flood layers (step 3)
-uv run python scripts/run_all.py           # steps 01-07, then copies outputs to web/public/data/
+uv run python scripts/run_all.py           # steps 01-08, then copies outputs to web/public/data/
 uv run pytest
 ```
 

@@ -2,12 +2,16 @@ import pandas as pd
 import pytest
 
 from risklens_etl.epc import (
+    WITHHELD_TEXT,
     forbidden_columns,
     is_expired,
+    latest_large,
     latest_per_key,
+    most_common_label,
     normalise_band,
     normalise_tenure,
     parse_cost,
+    recs_by_certificate,
 )
 
 
@@ -67,3 +71,33 @@ def test_latest_per_key_keeps_newest_and_drops_null_keys() -> None:
 def test_forbidden_columns() -> None:
     cols = ["uprn", "postcode", "ADDRESS1", "posttown", "band_current"]
     assert forbidden_columns(cols, ["address", "posttown"]) == ["ADDRESS1", "posttown"]
+
+
+def test_latest_large_does_not_revive_a_superseded_large_certificate() -> None:
+    certs = pd.DataFrame({
+        "uprn": ["1", "1", "2", "3", None],
+        "lmk_key": ["old-large", "new-small", "exactly", "over", "no-uprn"],
+        "lodgement_date": pd.to_datetime(["2015-01-01", "2024-01-01", "2024-01-01", "2024-01-01", "2024-01-01"]),
+        "floor_area_m2": [5000.0, 400.0, 1000.0, 1000.1, 5000.0],
+    })
+    assert latest_large(certs, 1000)["lmk_key"].tolist() == ["over"]
+
+
+def test_most_common_label_ignores_stray_labels() -> None:
+    df = pd.DataFrame({"c": ["E1", "E1", "E1", "E2"], "n": ["Reading", "Reading", "Wokingham", None]})
+    assert most_common_label(df, "c", "n").to_dict() == {"E1": "Reading"}
+
+
+def test_recs_by_certificate_orders_items_and_rejects_unknown_payback() -> None:
+    recs = pd.DataFrame({
+        "lmk_key": ["a", "a", "b"], "improvement_item": ["10", "2", "1"],
+        "summary": ["Ten ", None, "Boiler at 45-57 London Road only"], "payback_type": ["LONG", "OTHER", "LONG"],
+    })
+    mapping = {"LONG": "long", "OTHER": "other"}
+    assert recs_by_certificate(recs, mapping)["a"] == [
+        {"item": 2, "text": "", "payback_type": "other"},
+        {"item": 10, "text": "Ten", "payback_type": "long"},
+    ]
+    assert recs_by_certificate(recs, mapping)["b"][0]["text"] == WITHHELD_TEXT
+    with pytest.raises(ValueError, match="payback_type"):
+        recs_by_certificate(recs, {"LONG": "long"})

@@ -55,6 +55,7 @@ non_domestic:
       floor_area_m2: floor_area
       property_type: property_type
       lodgement_date: lodgement_date
+      # local_authority_label is read only by 08_national_commercial.py (see national_columns)
       # band_potential and tenure are not published for non-domestic certificates
   recommendations:
     member_prefix: recommendations-
@@ -63,3 +64,9 @@ non_domestic:
       improvement_item: recommendation_item
       summary: recommendation
       payback_type: payback_type
+  # Extra certificate column for the national file (08_national_commercial.py).
+  national_columns:
+    la_name: local_authority_label
+  # Raw payback_type -> published value. These four are the only values in the November 2026 release;
+  # a new value fails the run. The register gives no year ranges, so none are stated here.
+  payback_types: { "SHORT": short, "MEDIUM": medium, "LONG": long, "OTHER": other }

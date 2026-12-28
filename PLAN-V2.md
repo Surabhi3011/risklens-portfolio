@@ -103,11 +103,11 @@ All hard rules in `CLAUDE.md` stay: open data only, no backend, no published add
 - *Done when:* pytest and vitest pass, including parity.
 
 **A2. National commercial data** (`etl/scripts/08_national_commercial.py`)
-- [ ] Stream the zip and keep the latest certificate per UPRN, **then** filter to floor area over 1,000 m². Filtering first could bring back an old, superseded certificate.
-- [ ] Output `commercial_large.parquet`: `certificate_number, uprn, postcode, la_code, la_name, band_current, score_current, floor_area_m2, lodgement_date, property_type, lat, lon, recs`.
-- [ ] `recs` holds the item, text and `payback_type`. Inspect and log the actual payback values before mapping them.
-- [ ] Join coordinates from OS Open UPRN, for the UPRNs needed only.
-- [ ] Log how many large certificates have no UPRN. Report the number; do not hide it.
+- [x] Stream the zip and keep the latest certificate per UPRN, **then** filter to floor area over 1,000 m². Filtering first could bring back an old, superseded certificate.
+- [x] Output `commercial_large.parquet`: `certificate_number, uprn, postcode, la_code, la_name, band_current, score_current, floor_area_m2, lodgement_date, property_type, lat, lon, recs`.
+- [x] `recs` holds the item, text and `payback_type`. Inspect and log the actual payback values before mapping them.
+- [x] Join coordinates from OS Open UPRN, for the UPRNs needed only.
+- [x] Log how many large certificates have no UPRN. Report the number; do not hide it.
 - *Done when:* the four areas reproduce the table in section 1 exactly, the address check passes, and the file is under 6 MB. Scaling from the current areas suggests about 3 MB.
 
 **GATE 1 (Monday night):** national file built and the four-area numbers match. If the ETL is not working by then, continue with the four areas so the front end is not blocked, and return to it on Tuesday morning.

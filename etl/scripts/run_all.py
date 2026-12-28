@@ -1,7 +1,7 @@
-"""Run the full ETL pipeline (steps 01-07), copy outputs to web/public/data/, then run publish checks.
+"""Run the full ETL pipeline (steps 01-08), copy outputs to web/public/data/, then run publish checks.
 
 Raw downloads (scripts/00_fetch_raw.py and the manual EPC download) are a separate, recorded step.
-Usage: uv run python scripts/run_all.py [--from N]   (--from 7 re-runs only the last step)
+Usage: uv run python scripts/run_all.py [--from N]   (--from 8 re-runs only the last step)
 """
 
 from __future__ import annotations
@@ -22,9 +22,10 @@ PROCESSED = ROOT / "data" / "processed"
 WEB_DATA = ROOT / "web" / "public" / "data"
 
 STEPS = ["01_load_epc.py", "02_load_flood.py", "03_load_locations.py", "04_flood_join.py",
-         "05_hpi.py", "06_sample_portfolio.py", "07_enrich_score.py"]
+         "05_hpi.py", "06_sample_portfolio.py", "07_enrich_score.py",
+         "08_national_commercial.py"]
 PUBLISH = ["portfolio_enriched.geojson", "portfolio_sample.csv", "uprn_epc.parquet", "uprn_flood.parquet",
-           "postcode_lookup.parquet", "hpi.parquet"]
+           "postcode_lookup.parquet", "hpi.parquet", "commercial_large.parquet"]
 GEOJSON_MAX = 1_000_000
 PARQUET_MAX = 25_000_000
 
@@ -33,7 +34,7 @@ log = logging.getLogger("run_all")
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--from", dest="start", type=int, default=1, help="first step number to run (1-7)")
+    parser.add_argument("--from", dest="start", type=int, default=1, help="first step number to run (1-8)")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
