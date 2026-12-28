@@ -13,6 +13,7 @@ from risklens_etl.checks import address_like
 
 VALID_BANDS = frozenset("ABCDEFG")
 EPC_VALIDITY_YEARS = 10
+PLACEHOLDER_TEXT = "Insert Recommendation here"  # template text left in by the assessor, not a recommendation
 WITHHELD_TEXT = "[Text withheld: it contained an address]"
 
 # Numbers like 1,200 or 350.50. Currency symbols vary and are often mojibake (Â£, ?, ￡), so they're ignored.
@@ -107,6 +108,7 @@ def recs_by_certificate(recs: pd.DataFrame, payback_types: Mapping[str, str]) ->
     if unknown:
         raise ValueError(f"unknown payback_type values: {unknown}")
     text = recs["summary"].fillna("").str.strip()
+    recs, text = recs[text != PLACEHOLDER_TEXT], text[text != PLACEHOLDER_TEXT]
     df = pd.DataFrame({
         "lmk_key": recs["lmk_key"],
         "item": pd.to_numeric(recs["improvement_item"]).astype(int),

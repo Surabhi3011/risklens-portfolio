@@ -1,10 +1,12 @@
 """Step 8: large non-domestic certificates (over 1,000 m2) for all of England and Wales.
 
 Inputs:  data/raw/epc/non_domestic/non-domestic-csv.zip, OS Open UPRN zip
-Output:  data/processed/commercial_large.parquet (latest certificate per UPRN, no address columns)
+Outputs: data/processed/commercial_large.parquet          (latest certificate per UPRN, no address columns)
+         data/processed/commercial_large_no_uprn.parquet  (still-valid certificates without a UPRN)
 
 The latest certificate per UPRN is chosen BEFORE the floor-area filter, so a superseded large certificate
-can't reappear when a newer one records a smaller area. Idempotent: the output is overwritten.
+can't reappear when a newer one records a smaller area. Certificates without a UPRN can't be de-duplicated that way, so they are
+kept apart, for postcode search only: a building may appear more than once. Idempotent: outputs are overwritten.
 """
 
 from __future__ import annotations
@@ -33,12 +35,14 @@ from risklens_etl.epc import (
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / "etl" / "config"
 OUT = ROOT / "data" / "processed" / "commercial_large.parquet"
+OUT_NO_UPRN = OUT.with_name("commercial_large_no_uprn.parquet")
 RULES = ROOT / "web" / "public" / "config" / "rules.json"
 MAX_BYTES = 6_000_000
 CHUNK = 2_000_000
 
 COLUMNS = ["certificate_number", "uprn", "postcode", "la_code", "la_name", "band_current", "score_current",
            "floor_area_m2", "lodgement_date", "property_type", "lat", "lon", "recs"]
+COLUMNS_NO_UPRN = [c for c in COLUMNS if c not in ("uprn", "lat", "lon")]
 
 log = logging.getLogger("08_national_commercial")
 
@@ -85,6 +89,22 @@ def load_coordinates(cfg: dict[str, str], uprns: pd.Series) -> pd.DataFrame:
     return found.rename(columns={"LATITUDE": "lat", "LONGITUDE": "lon"})[["uprn", "lat", "lon"]].drop_duplicates("uprn")
 
 
+def write(df: pd.DataFrame, path: Path, columns: list[str]) -> None:
+    """Write one published file, then fail the run if it is over budget or contains an address."""
+    out = df.rename(columns={"lmk_key": "certificate_number"})[columns]
+    out = out.assign(lodgement_date=out["lodgement_date"].dt.strftime("%Y-%m-%d"))
+    out = out.sort_values(["la_code", "postcode", "uprn" if "uprn" in columns else "certificate_number"])
+    # recs is a native list of structs, not JSON text: with zstd level 19 that roughly halves the file.
+    out.to_parquet(path, index=False, compression="zstd", compression_level=19)
+    size = path.stat().st_size
+    print(f"{path.name}: {len(out)} rows, {size / 1e6:.2f} MB (budget {MAX_BYTES / 1e6:.0f} MB)")
+    problems = check_file(path)
+    if size >= MAX_BYTES:
+        problems.append(f"{path.name} is {size} bytes, budget {MAX_BYTES}")
+    if problems:
+        raise SystemExit("\n".join(problems))
+
+
 def report(out: pd.DataFrame, no_uprn: pd.DataFrame, rules: dict[str, Any], demo: dict[str, str]) -> None:
     as_of = pd.Timestamp(rules["as_of"])
     valid = ~is_expired(out["lodgement_date"], as_of)
@@ -99,7 +119,7 @@ def report(out: pd.DataFrame, no_uprn: pd.DataFrame, rules: dict[str, Any], demo
     print("\nEngland and Wales:", counts.drop(columns="la_code").sum().to_dict())
 
     nu_valid = ~is_expired(no_uprn["lodgement_date"], as_of)
-    print(f"Large certificates with no UPRN (left out, can't be de-duplicated): {len(no_uprn)}, of which "
+    print(f"Large certificates with no UPRN (not in commercial_large, can't be de-duplicated): {len(no_uprn)}, of which "
           f"{nu_valid.sum()} still valid; in the demo areas: "
           f"{no_uprn['la_code'].map(demo).value_counts().to_dict()}")
 
@@ -116,29 +136,20 @@ def main() -> None:
     with zipfile.ZipFile(ROOT / nd["zip_path"]) as zf:
         certs = load_certificates(zf, nd, cfg["band_aliases"])
         no_uprn = certs[certs["uprn"].isna() & (certs["floor_area_m2"] > over_m2)]
+        no_uprn_valid = no_uprn[~is_expired(no_uprn["lodgement_date"], pd.Timestamp(rules["as_of"]))].copy()
         large = latest_large(certs, over_m2)
         log.info("latest certificate per UPRN, over %s m2: %d", over_m2, len(large))
-        recs = load_recs(zf, nd, set(large["lmk_key"]))
-        large["recs"] = [recs.get(key, []) for key in large["lmk_key"]]
+        recs = load_recs(zf, nd, set(large["lmk_key"]) | set(no_uprn_valid["lmk_key"]))
+        for df in (large, no_uprn_valid):
+            df["recs"] = [recs.get(key, []) for key in df["lmk_key"]]
 
     out = large.merge(load_coordinates(sources["os_open_uprn"], large["uprn"]), on="uprn", how="left", validate="1:1")
     log.info("UPRNs not found in OS Open UPRN (no coordinates): %d; no band: %d; no recommendations: %d",
              out["lat"].isna().sum(), out["band_current"].isna().sum(), (out["recs"].str.len() == 0).sum())
-    out = out.rename(columns={"lmk_key": "certificate_number"})[COLUMNS]
-    out["lodgement_date"] = out["lodgement_date"].dt.strftime("%Y-%m-%d")
-    out = out.sort_values(["la_code", "postcode", "uprn"]).reset_index(drop=True)
-    # recs is a native list of structs, not JSON text: with zstd level 19 that roughly halves the file.
-    out.to_parquet(OUT, index=False, compression="zstd", compression_level=19)
-
-    report(out.assign(lodgement_date=pd.to_datetime(out["lodgement_date"])), no_uprn, rules,
-           {a["la_code"]: a["la_name"] for a in areas})
-    size = OUT.stat().st_size
-    print(f"\n{OUT.name}: {len(out)} rows, {size / 1e6:.2f} MB (budget {MAX_BYTES / 1e6:.0f} MB)")
-    problems = check_file(OUT)
-    if size >= MAX_BYTES:
-        problems.append(f"{OUT.name} is {size} bytes, budget {MAX_BYTES}")
-    if problems:
-        raise SystemExit("\n".join(problems))
+    report(out, no_uprn, rules, {a["la_code"]: a["la_name"] for a in areas})
+    print()
+    write(out, OUT, COLUMNS)
+    write(no_uprn_valid, OUT_NO_UPRN, COLUMNS_NO_UPRN)
 
 
 if __name__ == "__main__":

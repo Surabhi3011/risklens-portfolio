@@ -25,7 +25,8 @@ STEPS = ["01_load_epc.py", "02_load_flood.py", "03_load_locations.py", "04_flood
          "05_hpi.py", "06_sample_portfolio.py", "07_enrich_score.py",
          "08_national_commercial.py"]
 PUBLISH = ["portfolio_enriched.geojson", "portfolio_sample.csv", "uprn_epc.parquet", "uprn_flood.parquet",
-           "postcode_lookup.parquet", "hpi.parquet", "commercial_large.parquet"]
+           "postcode_lookup.parquet", "hpi.parquet", "commercial_large.parquet",
+           "commercial_large_no_uprn.parquet"]
 GEOJSON_MAX = 1_000_000
 PARQUET_MAX = 25_000_000
 

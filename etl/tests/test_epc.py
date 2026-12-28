@@ -90,8 +90,8 @@ def test_most_common_label_ignores_stray_labels() -> None:
 
 def test_recs_by_certificate_orders_items_and_rejects_unknown_payback() -> None:
     recs = pd.DataFrame({
-        "lmk_key": ["a", "a", "b"], "improvement_item": ["10", "2", "1"],
-        "summary": ["Ten ", None, "Boiler at 45-57 London Road only"], "payback_type": ["LONG", "OTHER", "LONG"],
+        "lmk_key": ["a", "a", "a", "b"], "improvement_item": ["10", "3", "2", "1"],
+        "summary": ["Ten ", "Insert Recommendation here", None, "Boiler at 45-57 London Road only"], "payback_type": ["LONG", "OTHER", "OTHER", "LONG"],
     })
     mapping = {"LONG": "long", "OTHER": "other"}
     assert recs_by_certificate(recs, mapping)["a"] == [

@@ -159,7 +159,8 @@ Geometry is a point taken from OS Open UPRN, or the ONSPD postcode centroid when
 | `uprn_flood.parquet` | uprn, lat, lon, la_code, rofrs, zone, rofsw | flood bands + location + LA by UPRN, for every UPRN in demo areas |
 | `postcode_lookup.parquet` | postcode, lat, lon, la_code, rofrs, zone, rofsw (worst over the postcode centroid and EPC-located UPRNs in the postcode), median_band_residential, median_lodgement_residential, median_band_commercial, median_lodgement_commercial | postcode-level fallback (median band by rank; the worse middle value for even counts) |
 | `hpi.parquet` | la_code, property_type, avg_price, month | latest month only |
-| `commercial_large.parquet` | certificate_number, uprn, postcode, la_code, la_name, band_current, score_current, floor_area_m2, lodgement_date, property_type, lat, lon, recs (native list of {item, text, payback_type}) | V2: large commercial certificates, England and Wales. Certificates without a UPRN are left out. `la_code` is null where the register gives none; `lat`/`lon` are null where the UPRN is not in OS Open UPRN. `payback_type` is short, medium, long or other. Recommendation text that contains an address is withheld |
+| `commercial_large.parquet` | certificate_number, uprn, postcode, la_code, la_name, band_current, score_current, floor_area_m2, lodgement_date, property_type, lat, lon, recs (native list of {item, text, payback_type}) | V2: large commercial certificates, England and Wales. Certificates without a UPRN are in the next file. `la_code` is null where the register gives none; `lat`/`lon` are null where the UPRN is not in OS Open UPRN. `payback_type` is short, medium, long or other. Recommendation text that contains an address is withheld, and "Insert Recommendation here" placeholders are dropped |
+| `commercial_large_no_uprn.parquet` | as above, without uprn, lat and lon | V2: still-valid large certificates that have no UPRN, for postcode search only. They can't be de-duplicated, so a building may appear more than once or have a newer certificate elsewhere |
 
 Target a total size under 25 MB. If the files are larger, reduce the demo areas.
 
@@ -221,7 +222,7 @@ The 2031 date is a placeholder for "2031". Display it as "2031", not a specific 
 | 5 | `05_hpi.py` | `hpi.parquet` |
 | 6 | `06_sample_portfolio.py` | `portfolio_sample.csv` (180 rows, fixed random seed, ~40% below C) |
 | 7 | `07_enrich_score.py` | `portfolio_enriched.geojson` (EPSG:4326), plus `uprn_epc.parquet` and `postcode_lookup.parquet` |
-| 8 | `08_national_commercial.py` | `commercial_large.parquet` (England and Wales; latest certificate per UPRN, then floor area over 1,000 m²) |
+| 8 | `08_national_commercial.py` | `commercial_large.parquet` (England and Wales; latest certificate per UPRN, then floor area over 1,000 m²), `commercial_large_no_uprn.parquet` |
 | — | `run_all.py` | runs 1–8 and copies outputs to `web/public/data/` |
 
 ## 6. Front end (`web/src/`)
