@@ -1,7 +1,7 @@
 // Disclaimer and attribution text (ARCHITECTURE.md §7). Shared by the footer and the PDF export so they never drift.
 // ONSPD attribution wording is from the ONSPD User Guide (Aug 2026), section 3 "Licensing Requirements": the OS,
-// Royal Mail and ONS statements must be displayed wherever the data is used. Only England postcodes are used, so
-// the separate Northern Ireland (BT) licence does not apply.
+// Royal Mail and ONS statements must be displayed wherever the data is used. Only England and Wales postcodes are
+// used, so the separate Northern Ireland (BT) licence does not apply.
 
 export const DISCLAIMER =
   'Indicative screening only. Not a valuation, flood risk assessment or legal advice. Data may be out of date for ' +

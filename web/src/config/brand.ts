@@ -4,5 +4,7 @@ export const brand = {
   tagline: 'See which commercial buildings are exposed to the proposed 2031 EPC B rule',
   residentialTagline: 'EPC and flood-risk screening on open data',
   sampleOwner: 'Northgate Estates (sample)',
+  /** Public: shown on the site. */
+  contactEmail: 'surabhi@surabhigeo.com',
   accent: '#1f5f8b',
 } as const;

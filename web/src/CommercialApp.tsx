@@ -1,6 +1,7 @@
 import { CalendarRange, Calculator, ListOrdered } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import styles from './App.module.css';
+import { AboutPanel } from './components/AboutPanel';
 import { BudgetPanel } from './components/BudgetPanel';
 import { BuildingDialog } from './components/BuildingDialog';
 import { ConfirmBanner } from './components/ConfirmBanner';
@@ -129,6 +130,7 @@ export default function CommercialApp({ onSwitchView }: { onSwitchView: () => vo
                 <PriorityList items={priorityList(reviewed)} onSelect={select} />
               </section>
             </div>
+            <AboutPanel />
             <RuleNote />
           </>
         )}
