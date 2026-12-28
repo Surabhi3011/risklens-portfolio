@@ -6,6 +6,7 @@ interface HeaderProps {
   /** The V1 residential demo rather than the commercial review. */
   residential?: boolean;
   onSwitchView?: () => void;
+  onContact?: () => void;
   /** Residential view only. */
   asOf?: string | null;
   uploaded?: boolean;
@@ -19,7 +20,7 @@ interface HeaderProps {
 
 const ICON = { size: 16, strokeWidth: 2, 'aria-hidden': true } as const;
 
-export function Header({ residential = false, onSwitchView, asOf = null, uploaded = false, onUpload, onExportCsv, onExportPdf, onReport, exporting = false }: HeaderProps) {
+export function Header({ residential = false, onSwitchView, onContact, asOf = null, uploaded = false, onUpload, onExportCsv, onExportPdf, onReport, exporting = false }: HeaderProps) {
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
@@ -56,6 +57,19 @@ export function Header({ residential = false, onSwitchView, asOf = null, uploade
               <ArrowLeftRight {...ICON} />
               <span>{residential ? 'Commercial review' : 'Residential demo'}</span>
             </button>
+          )}
+          {onContact && (
+            <a
+              className={styles.link}
+              href="?view=contact"
+              onClick={(e) => {
+                if (e.ctrlKey || e.metaKey || e.shiftKey) return; // let the browser open a new tab
+                e.preventDefault(); // switch in place, so an uploaded portfolio isn't lost
+                onContact();
+              }}
+            >
+              Contact
+            </a>
           )}
           {(onExportCsv ?? onExportPdf) && (
             <span className={styles.group} role="group" aria-label="Export the current selection">

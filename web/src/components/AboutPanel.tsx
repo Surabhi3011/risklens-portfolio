@@ -35,7 +35,7 @@ const SECTIONS: { title: string; points: string[] }[] = [
   },
 ];
 
-const MAILTO = `mailto:${brand.contactEmail}?subject=${encodeURIComponent(`${brand.name}: sample for one of our buildings`)}&body=${encodeURIComponent(
+export const MAILTO = `mailto:${brand.contactEmail}?subject=${encodeURIComponent(`${brand.name}: sample for one of our buildings`)}&body=${encodeURIComponent(
   'Building name:\nPostcode:\nUPRN or EPC certificate number, if you have it:\n',
 )}`;
 

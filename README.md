@@ -20,7 +20,7 @@ RiskLens 2031 takes a list of commercial buildings and shows which are exposed t
 - **Confirm the certificate.** A UPRN is matched directly if its postcode agrees with yours. Otherwise you choose from the possible certificates, with links to the public register. Nothing is guessed from neighbouring buildings.
 - **See the exposure:** a timeline of lease ends and certificate expiry, and a priority list with the reason for each building.
 - **Enter your own cost per m²** to get a budget range. RiskLens does not supply one.
-- **Export** a CSV, or a multi-page PDF report with your logo and colour.
+- **Export** a CSV, or a multi-page PDF report with your logo and colour. For a single building, open it and choose "One-page report".
 
 ### Residential demo
 

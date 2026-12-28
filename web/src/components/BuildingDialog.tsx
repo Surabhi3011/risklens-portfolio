@@ -18,6 +18,8 @@ interface BuildingDialogProps {
   othersToConfirm: number;
   onChoose: (choice: CommercialCertificate | 'none' | 'undo') => void;
   onNext: () => void;
+  /** Opens the settings for a one-page report on this building. */
+  onReport: () => void;
   onClose: () => void;
 }
 
@@ -32,7 +34,7 @@ function RegisterLink({ certificate }: { certificate: CommercialCertificate }) {
   );
 }
 
-export function BuildingDialog({ item, rules, illustrative, othersToConfirm, onChoose, onNext, onClose }: BuildingDialogProps) {
+export function BuildingDialog({ item, rules, illustrative, othersToConfirm, onChoose, onNext, onReport, onClose }: BuildingDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const { asset, exposure } = item;
@@ -228,6 +230,11 @@ export function BuildingDialog({ item, rules, illustrative, othersToConfirm, onC
             }}
           >
             Change certificate
+          </button>
+        )}
+        {c && (
+          <button type="button" className={styles.secondary} onClick={onReport}>
+            One-page report
           </button>
         )}
         {othersToConfirm > 0 && (

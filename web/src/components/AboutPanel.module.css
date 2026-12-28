@@ -54,3 +54,22 @@
 .button:hover {
   background: var(--accent-strong);
 }
+
+.contactPage {
+  max-width: 44rem;
+  font-size: var(--fs-base);
+}
+
+.contactPage p > a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.back {
+  min-height: 2.75rem;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}

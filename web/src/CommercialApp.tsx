@@ -18,15 +18,16 @@ import { brand } from './config/brand';
 import { buildExposureCsv } from './lib/commercialCsv';
 import { needsConfirming } from './lib/commercialMatch';
 import { downloadBlob, downloadText, exportFileName } from './lib/exportCsv';
-import { priorityList, reviewPortfolio } from './lib/exposurePortfolio';
+import { assetLabel, priorityList, type ReviewedAsset, reviewPortfolio } from './lib/exposurePortfolio';
 import type { ReportSettings } from './lib/reportSettings';
 import type { PortfolioRow } from './lib/validateUpload';
 import { useCommercialStore } from './state/commercialStore';
 
-export default function CommercialApp({ onSwitchView }: { onSwitchView: () => void }) {
+export default function CommercialApp({ onSwitchView, onContact }: { onSwitchView: () => void; onContact: () => void }) {
   const { error, rules: dataRules, assets, source, selectedId, rates, init, select, choose, showUpload, showSample, setRates } = useCommercialStore();
   const [uploadOpen, setUploadOpen] = useState(false);
-  const [reportOpen, setReportOpen] = useState(false);
+  // 'all' is the full report. A building gets the one-page version.
+  const [report, setReport] = useState<'all' | ReviewedAsset | null>(null);
 
   useEffect(() => {
     void init();
@@ -70,11 +71,12 @@ export default function CommercialApp({ onSwitchView }: { onSwitchView: () => vo
   };
 
   const buildReport = async (settings: ReportSettings): Promise<void> => {
-    if (!rules || !dataRules) return;
-    const { buildReportPdf } = await import('./lib/reportPdf');
+    if (!rules || !dataRules || !report) return;
+    const { buildOnePagePdf, buildReportPdf } = await import('./lib/reportPdf');
     const generated = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD in local time
-    const doc = buildReportPdf({ reviewed, rules, rates, settings, illustrative, generated, dataDate: dataRules.as_of });
-    downloadBlob(doc.output('blob'), exportFileName('2031_report', 'pdf'));
+    const ctx = { rules, settings, illustrative, generated, dataDate: dataRules.as_of };
+    const doc = report === 'all' ? buildReportPdf({ ...ctx, reviewed, rates }) : buildOnePagePdf(ctx, report);
+    downloadBlob(doc.output('blob'), exportFileName(report === 'all' ? '2031_report' : 'one_page', 'pdf'));
   };
 
   return (
@@ -84,11 +86,12 @@ export default function CommercialApp({ onSwitchView }: { onSwitchView: () => vo
       </a>
       <Header
         onSwitchView={onSwitchView}
+        onContact={onContact}
         onExportCsv={() => {
           if (rules) downloadText(buildExposureCsv(reviewed, rules, illustrative), exportFileName('exposure', 'csv'), 'text/csv');
         }}
         onReport={() => {
-          setReportOpen(true);
+          setReport('all');
         }}
         onUpload={() => {
           setUploadOpen(true);
@@ -145,18 +148,22 @@ export default function CommercialApp({ onSwitchView }: { onSwitchView: () => vo
             choose(selected.asset.asset_id, choice);
           }}
           onNext={nextToConfirm}
+          onReport={() => {
+            setReport(selected);
+          }}
           onClose={() => {
             select(null);
           }}
         />
       )}
-      {reportOpen && rules && (
+      {report && rules && (
         <ReportDialog
+          building={report === 'all' ? null : assetLabel(report.asset)}
           clientPlaceholder={illustrative ? brand.sampleOwner : 'Your client'}
           toConfirm={toConfirm.length}
           onBuild={buildReport}
           onClose={() => {
-            setReportOpen(false);
+            setReport(null);
           }}
         />
       )}

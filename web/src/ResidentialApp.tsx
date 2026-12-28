@@ -22,7 +22,7 @@ import { usePortfolioStore } from './state/portfolioStore';
 const RiskMap = lazy(() => import('./components/RiskMap').then((m) => ({ default: m.RiskMap })));
 const ChartsPanel = lazy(() => import('./components/ChartsPanel').then((m) => ({ default: m.ChartsPanel })));
 
-export default function ResidentialApp({ onSwitchView }: { onSwitchView: () => void }) {
+export default function ResidentialApp({ onSwitchView, onContact }: { onSwitchView: () => void; onContact: () => void }) {
   const load = usePortfolioStore((s) => s.load);
   const assets = usePortfolioStore((s) => s.assets);
   const rules = usePortfolioStore((s) => s.rules);
@@ -103,6 +103,7 @@ export default function ResidentialApp({ onSwitchView }: { onSwitchView: () => v
       <Header
         residential
         onSwitchView={onSwitchView}
+        onContact={onContact}
         asOf={rules?.as_of ?? null}
         uploaded={source.kind === 'upload'}
         exporting={exporting}

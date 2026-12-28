@@ -4,6 +4,8 @@ import dialog from './BuildingDialog.module.css';
 import styles from './ReportDialog.module.css';
 
 interface ReportDialogProps {
+  /** Building name for a one-page report. Null builds the full portfolio report. */
+  building: string | null;
   /** Shown when the client name is left blank. */
   clientPlaceholder: string;
   toConfirm: number;
@@ -13,7 +15,7 @@ interface ReportDialogProps {
 
 const MAX_LOGO_BYTES = 1024 * 1024;
 
-export function ReportDialog({ clientPlaceholder, toConfirm, onBuild, onClose }: ReportDialogProps) {
+export function ReportDialog({ building, clientPlaceholder, toConfirm, onBuild, onClose }: ReportDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   const [settings, setSettings] = useState<ReportSettings>(loadSettings);
@@ -67,7 +69,7 @@ export function ReportDialog({ clientPlaceholder, toConfirm, onBuild, onClose }:
       >
         <header className={dialog.head}>
           <h2 id={`${id}-title`} className={dialog.title}>
-            Build the report
+            {building === null ? 'Build the report' : `One-page report: ${building}`}
           </h2>
           <button type="button" className={dialog.close} onClick={close} aria-label="Close report settings">
             ✕
@@ -133,7 +135,7 @@ export function ReportDialog({ clientPlaceholder, toConfirm, onBuild, onClose }:
             />
           </label>
           <p className={dialog.muted}>Your logo, colour and “prepared by” are kept in this browser. The client name is not saved. Nothing is uploaded to us.</p>
-          {toConfirm > 0 && (
+          {building === null && toConfirm > 0 && (
             <p>
               {toConfirm} {toConfirm === 1 ? 'building still needs' : 'buildings still need'} a certificate confirmed. The
               report will list {toConfirm === 1 ? 'it' : 'them'} as unmatched.

@@ -80,6 +80,8 @@ interface TextStyle {
 /** A page cursor over jsPDF: wraps text, and starts a new page before anything that would not fit. */
 class Page {
   y = TOP;
+  /** Content stops here. */
+  limit = BOTTOM;
   constructor(readonly doc: jsPDF) {}
 
   style({ size = 9.5, bold = false, colour = TEXT }: TextStyle = {}): number {
@@ -101,7 +103,7 @@ class Page {
 
   /** Start a new page unless `height` mm still fits. Returns true if it did. */
   need(height: number): boolean {
-    if (this.y + height <= BOTTOM) return false;
+    if (this.y + height <= this.limit) return false;
     this.newPage();
     return true;
   }
@@ -187,18 +189,22 @@ function table(p: Page, columns: readonly Column[], rows: readonly ReviewedAsset
 const dateOr = (d: string | null): string => (d ? formatDate(d) : '-');
 const rentOr = (r: ReviewedAsset): string => (r.asset.annual_rent_gbp === null ? '-' : formatGbp(r.asset.annual_rent_gbp));
 
+/** The logo on a white plate, so a dark or transparent one stays readable on the accent. */
+function drawLogo(doc: jsPDF, logo: string, y: number, maxW: number, maxH: number): void {
+  const { width, height } = doc.getImageProperties(logo);
+  const scale = Math.min(maxW / width, maxH / height);
+  doc.setFillColor(255, 255, 255);
+  doc.roundedRect(M, y, width * scale + 6, height * scale + 6, 1.5, 1.5, 'F');
+  doc.addImage(logo, M + 3, y + 3, width * scale, height * scale);
+}
+
 function cover(p: Page, ctx: ReportContext, accent: Rgb, client: string): void {
   const { doc } = p;
   doc.setFillColor(...accent);
   doc.rect(0, 0, PAGE_W, 112, 'F');
   const ink = inkOn(accent);
   if (ctx.settings.logo) {
-    const { width, height } = doc.getImageProperties(ctx.settings.logo);
-    const scale = Math.min(60 / width, 22 / height);
-    // White plate, so a dark or transparent logo stays readable on the accent.
-    doc.setFillColor(255, 255, 255);
-    doc.roundedRect(M, 18, width * scale + 6, height * scale + 6, 1.5, 1.5, 'F');
-    doc.addImage(ctx.settings.logo, M + 3, 21, width * scale, height * scale);
+    drawLogo(doc, ctx.settings.logo, 18, 60, 22);
   } else {
     p.style({ size: 12, bold: true, colour: ink });
     doc.text(pdfText(ctx.settings.preparedBy || brand.name), M, 26);
@@ -294,7 +300,10 @@ function summary(p: Page, { reviewed, rates, illustrative }: ReportContext): voi
 }
 
 function bullet(p: Page, text: string, mark = '', style: TextStyle = {}): void {
-  const lines = p.wrap(text, W - 7, style);
+  bulletLines(p, p.wrap(text, W - 7, style), style, mark);
+}
+
+function bulletLines(p: Page, lines: readonly string[], style: TextStyle, mark = ''): void {
   p.need(Math.min(lines.length, 2) * (style.size ?? 9.5) * MM_PER_PT * LEADING);
   const lh = p.style(style);
   p.doc.setFillColor(...TEXT);
@@ -533,6 +542,128 @@ function method(p: Page, { reviewed, rules, illustrative, dataDate }: ReportCont
   p.doc.textWithLink(`Proposed rule: ${PROPOSED_RULE_SOURCE} (link)`, M, p.y + 3.3, { url: PROPOSED_RULE_URL });
   p.y += 7;
   p.paragraph(ATTRIBUTION, { size: 7.5, colour: MUTED });
+}
+
+/** First `max` lines, ending in "..." when some were cut. */
+const clip = (lines: readonly string[], max: number): string[] =>
+  lines.length <= max ? [...lines] : [...lines.slice(0, max - 1), `${lines[max - 1] ?? ''}...`];
+
+/** One building on one A4 page. Recommendations are cut to fit; everything else always shows. */
+export function buildOnePagePdf(ctx: Omit<ReportContext, 'reviewed' | 'rates'>, item: ReviewedAsset): jsPDF {
+  const { rules, settings, illustrative } = ctx;
+  const { asset, exposure } = item;
+  const c = asset.certificate;
+  if (!c) throw new Error('choose a certificate for this building first');
+  const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+  const accent = hexToRgb(settings.accent);
+  const name = assetLabel(asset);
+  doc.setProperties({ title: `2031 EPC exposure: ${pdfText(name)}`, author: settings.preparedBy || brand.name, creator: brand.name });
+  doc.setLanguage('en-GB');
+  const p = new Page(doc);
+
+  doc.setFillColor(...accent);
+  doc.rect(0, 0, PAGE_W, 30, 'F');
+  const ink = inkOn(accent);
+  if (settings.logo) drawLogo(doc, settings.logo, 6, 50, 12);
+  else {
+    const [by] = p.wrap(settings.preparedBy || brand.name, 90, { size: 12, bold: true });
+    p.style({ size: 12, bold: true, colour: ink });
+    doc.text(by ?? '', M, 17);
+  }
+  p.style({ size: 10, colour: ink });
+  doc.text('2031 EPC exposure: one building', M + W, 14, { align: 'right' });
+  doc.text(formatDate(ctx.generated), M + W, 19.5, { align: 'right' });
+
+  p.y = 37;
+  const title: TextStyle = { size: 18, bold: true };
+  p.lines(clip(p.wrap(name, W, title), 2), M, title);
+  const credits = [
+    asset.postcode ?? c.postcode,
+    settings.clientName && `Prepared for ${settings.clientName}`,
+    settings.logo && settings.preparedBy && `Prepared by ${settings.preparedBy}`,
+  ].filter(Boolean);
+  p.lines(clip(p.wrap(credits.join('  |  '), W, { colour: MUTED }), 2), M, { colour: MUTED });
+  p.y += 4;
+  p.paragraph(EXPOSURE_LABEL[exposure.status], { size: 13, bold: true }, 0.5);
+  p.paragraph(EXPOSURE_NOTE[exposure.status], { size: 10.5 }, 4);
+
+  const note = illustrative ? ' (illustrative)' : '';
+  const facts: [string, string][] = [
+    ['Band', c.score_current === null ? c.band_current : `${c.band_current} (score ${String(c.score_current)})`],
+    ['Certificate area', c.floor_area_m2 === null ? 'Unknown' : `${formatInt(c.floor_area_m2)} m²`],
+    ['Certificate date', formatDate(c.lodgement_date)],
+    [exposure.status === 'no_valid_epc' ? 'Expired' : 'Valid until', dateOr(exposure.certificate_expiry)],
+    ...(asset.building_area_m2 === null ? [] : [[`Building area${note}`, `${formatInt(asset.building_area_m2)} m²`] as [string, string]]),
+    ...(asset.annual_rent_gbp === null ? [] : [[`Annual rent${note}`, formatGbp(asset.annual_rent_gbp)] as [string, string]]),
+    ...(asset.lease_end === null ? [] : [[`Lease ends${note}`, formatDate(asset.lease_end)] as [string, string]]),
+  ];
+  facts.forEach(([k, v], i) => {
+    const x = M + ((i % 4) * W) / 4;
+    const y = p.y + Math.floor(i / 4) * 12;
+    p.style({ size: 7.5, colour: MUTED });
+    doc.text(k, x, y + 2.5);
+    p.style({ size: 10.5, bold: true });
+    doc.text(pdfText(v), x, y + 7.2);
+  });
+  p.y += Math.ceil(facts.length / 4) * 12 + 1;
+  const url = registerUrl(c);
+  if (url && c.certificate_number) {
+    p.style({ size: 8.5 });
+    const label = `Certificate ${c.certificate_number} on the EPC register`;
+    doc.textWithLink(label, M, p.y + 3, { url });
+    doc.setDrawColor(...TEXT);
+    doc.setLineWidth(0.15);
+    doc.line(M, p.y + 3.6, M + doc.getTextWidth(label), p.y + 3.6);
+    p.y += 6;
+  }
+
+  p.heading('The proposed rule');
+  p.paragraph(PROPOSED_RULE.join(' '), { size: 9 }, 1);
+
+  // Measure what must follow, so the recommendations only use the space left.
+  const small: TextStyle = { size: 8.5 };
+  const tiny: TextStyle = { size: 7, colour: MUTED };
+  const lh = 8.5 * MM_PER_PT * LEADING;
+  const asks = openQuestions(item, rules).slice(0, 4).map((q) => clip(p.wrap(q, W - 7, small), 2));
+  const limits = p.wrap(
+    `This is a screening of EPC data, not an energy assessment, a valuation or legal advice. Exemptions, the 7-year payback test and flood risk are not assessed. Certificates do not show whether a building is let or who owns it. Certificate data is from ${formatDate(ctx.dataDate)}, and a newer certificate may exist. Payback categories are the energy assessor's own, not a result of the payback test.${illustrative ? ` ${ILLUSTRATIVE_NOTE}` : ''}`,
+    W,
+    small,
+  );
+  const credit = p.wrap(ATTRIBUTION, W, tiny);
+  const HEADING = 9;
+  const tail =
+    (asks.length > 0 ? HEADING + asks.reduce((sum, a) => sum + a.length * lh + 1.2, 0) : 0) +
+    HEADING + limits.length * lh + 2 + credit.length * 7 * MM_PER_PT * LEADING;
+  const floor = PAGE_H - 12 - tail;
+
+  const recs = PAYBACK_ORDER.flatMap((type) => (c.recs ?? []).filter((r) => r.payback_type === type));
+  if (recs.length > 0) {
+    const counts = PAYBACK_ORDER.map((t) => [t, recs.filter((r) => r.payback_type === t).length] as const).filter(([, n]) => n > 0);
+    p.heading('Recommendations on the certificate', 0);
+    p.paragraph(`By the assessor's payback category: ${counts.map(([t, n]) => `${formatInt(n)} ${PAYBACK_LABEL[t].toLowerCase()}`).join(', ')}.`, small, 1);
+    let shown = 0;
+    for (const r of recs) {
+      const lines = clip(p.wrap(`${PAYBACK_LABEL[r.payback_type]}: ${r.text || 'No description given'}`, W - 7, small), 2);
+      const last = shown === recs.length - 1;
+      if (p.y + lines.length * lh + 1.2 + (last ? 0 : lh + 1.2) > floor) break;
+      bulletLines(p, lines, small);
+      shown += 1;
+    }
+    if (shown < recs.length) p.paragraph(`${shown > 0 ? 'And ' : ''}${formatInt(recs.length - shown)} more on the EPC register.`, { ...small, colour: MUTED }, 0);
+  }
+
+  // Page.need would start a second page at BOTTOM; the measured tail may use the space where the footer normally sits.
+  p.limit = PAGE_H - 8;
+  if (asks.length > 0) {
+    p.heading('To confirm', 0);
+    for (const a of asks) bulletLines(p, a, small);
+  }
+  p.heading('Limitations and sources', 0);
+  p.lines(limits, M, small);
+  p.y += 2;
+  p.lines(credit, M, tiny);
+  return doc;
 }
 
 export function buildReportPdf(ctx: ReportContext): jsPDF {

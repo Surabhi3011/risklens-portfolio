@@ -125,6 +125,7 @@
 }
 
 .link {
+  padding: 0 0.5rem;
   border: 0;
   background: none;
   color: var(--accent);
