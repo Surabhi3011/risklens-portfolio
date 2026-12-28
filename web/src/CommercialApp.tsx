@@ -10,18 +10,22 @@ import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { PanelHeader } from './components/PanelHeader';
 import { PriorityList } from './components/PriorityList';
+import { ReportDialog } from './components/ReportDialog';
 import { RuleNote } from './components/RuleNote';
 import { UploadDialog } from './components/UploadDialog';
+import { brand } from './config/brand';
 import { buildExposureCsv } from './lib/commercialCsv';
 import { needsConfirming } from './lib/commercialMatch';
-import { downloadText, exportFileName } from './lib/exportCsv';
+import { downloadBlob, downloadText, exportFileName } from './lib/exportCsv';
 import { priorityList, reviewPortfolio } from './lib/exposurePortfolio';
+import type { ReportSettings } from './lib/reportSettings';
 import type { PortfolioRow } from './lib/validateUpload';
 import { useCommercialStore } from './state/commercialStore';
 
 export default function CommercialApp({ onSwitchView }: { onSwitchView: () => void }) {
   const { error, rules, assets, source, selectedId, rates, init, select, choose, showUpload, showSample, setRates } = useCommercialStore();
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
 
   useEffect(() => {
     void init();
@@ -59,6 +63,14 @@ export default function CommercialApp({ onSwitchView }: { onSwitchView: () => vo
     setUploadOpen(false);
   };
 
+  const buildReport = async (settings: ReportSettings): Promise<void> => {
+    if (!rules) return;
+    const { buildReportPdf } = await import('./lib/reportPdf');
+    const generated = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD in local time
+    const doc = buildReportPdf({ reviewed, rules, rates, settings, illustrative, generated });
+    downloadBlob(doc.output('blob'), exportFileName('2031_report', 'pdf'));
+  };
+
   return (
     <div className={styles.shell}>
       <a className={styles.skip} href="#priority-list">
@@ -66,10 +78,11 @@ export default function CommercialApp({ onSwitchView }: { onSwitchView: () => vo
       </a>
       <Header
         onSwitchView={onSwitchView}
-        asOf={rules?.as_of ?? null}
-        uploaded={source.kind === 'upload'}
         onExportCsv={() => {
           if (rules) downloadText(buildExposureCsv(reviewed, rules, illustrative), exportFileName('exposure', 'csv'), 'text/csv');
+        }}
+        onReport={() => {
+          setReportOpen(true);
         }}
         onUpload={() => {
           setUploadOpen(true);
@@ -85,6 +98,7 @@ export default function CommercialApp({ onSwitchView }: { onSwitchView: () => vo
           <>
             <ConfirmBanner
               source={source}
+              asOf={rules.as_of}
               total={assets.length}
               toConfirm={toConfirm.length}
               onConfirm={nextToConfirm}
@@ -127,6 +141,16 @@ export default function CommercialApp({ onSwitchView }: { onSwitchView: () => vo
           onNext={nextToConfirm}
           onClose={() => {
             select(null);
+          }}
+        />
+      )}
+      {reportOpen && rules && (
+        <ReportDialog
+          clientPlaceholder={illustrative ? brand.sampleOwner : 'Your client'}
+          toConfirm={toConfirm.length}
+          onBuild={buildReport}
+          onClose={() => {
+            setReportOpen(false);
           }}
         />
       )}

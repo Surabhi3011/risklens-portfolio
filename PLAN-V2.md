@@ -150,10 +150,10 @@ All hard rules in `CLAUDE.md` stay: open data only, no backend, no published add
 - *Done when:* a visitor can answer "how many, how much rent, which first?" without scrolling on a laptop.
 
 **B4. The paid report** (`lib/reportPdf.ts`)
-- [ ] Report settings: client name, prepared by, logo and accent colour, all kept in the browser.
-- [ ] Pages: cover; executive summary; exposure table; timeline; priority list; one block per exposed building (band, area, dates, recommendations by payback type, register link); unmatched items and questions to resolve; method, sources and limitations.
-- [ ] Every figure in the PDF comes from the same functions as the dashboard.
-- [ ] Publish the finished sample as `sample-report.pdf`, linked from the header.
+- [x] Report settings: client name, prepared by, logo and accent colour, all kept in the browser.
+- [x] Pages: cover; executive summary; exposure table; timeline; priority list; one block per exposed building (band, area, dates, recommendations by payback type, register link); unmatched items and questions to resolve; method, sources and limitations.
+- [x] Every figure in the PDF comes from the same functions as the dashboard.
+- [x] Publish the finished sample as `sample-report.pdf`, linked from the header.
 - *Done when:* the 24-building sample report has no clipped text, orphaned headings or empty pages, and reads well when printed in black and white.
 
 **GATE 2 (Tuesday, 16:00):** upload, dashboard and report work end to end. After this point, only fixes and launch work.

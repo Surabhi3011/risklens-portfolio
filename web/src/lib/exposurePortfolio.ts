@@ -1,7 +1,7 @@
 // Portfolio-level exposure figures (PLAN-V2.md B2 to B4). The dashboard, CSV and PDF all use these functions.
 import type { CommercialAsset, Exposure, ExposureStatus, Rules } from '../types';
 import { assessExposure } from './exposure';
-import { formatGbpCompact } from './format';
+import { formatGbpCompact, formatInt } from './format';
 
 export interface ReviewedAsset {
   asset: CommercialAsset;
@@ -102,4 +102,34 @@ export function timelinePosition(iso: string): TimelinePosition {
   if (t < start) return { side: 'before' };
   if (t >= end) return { side: 'after' };
   return { side: 'in', fraction: (t - start) / (end - start) };
+}
+
+/** What the client should confirm for this building, because it would change or complete the result. */
+export function openQuestions({ asset: a, exposure }: ReviewedAsset): string[] {
+  if (exposure.status === 'out_of_scope') return [];
+  const q: string[] = [];
+  const c = a.certificate;
+  if (c === null) {
+    const n = a.candidates.length;
+    q.push(
+      n > 0 && !a.none_match
+        ? `Which of the ${formatInt(n)} ${n === 1 ? 'certificate' : 'certificates'} at ${a.postcode ?? 'this postcode'} is this building?`
+        : 'No certificate over 1,000 m² was found. What is the UPRN or certificate number, or is there a smaller certificate?',
+    );
+  } else if (exposure.status === 'no_valid_epc') {
+    q.push('Is there a newer EPC? The latest one found has expired.');
+  } else if (exposure.status === 'check_building_size') {
+    q.push(
+      a.building_area_m2 === null
+        ? 'What is the floor area of the whole building? The certificate covers 1,000 m² or less.'
+        : 'The building is over 1,000 m² but this certificate covers less. Do other certificates cover the rest?',
+    );
+  } else if (exposure.status === 'exposed_2031' && a.building_area_m2 !== null && a.building_area_m2 <= 1000) {
+    q.push(
+      `The certificate records ${formatInt(c.floor_area_m2 ?? 0)} m² but the building area supplied is ${formatInt(a.building_area_m2)} m². Which is right?`,
+    );
+  }
+  if (a.annual_rent_gbp === null) q.push('What is the annual rent?');
+  if (a.lease_end === null) q.push('When does the lease end?');
+  return q;
 }

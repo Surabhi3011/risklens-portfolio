@@ -1,10 +1,12 @@
 import { brand } from '../config/brand';
 import { ILLUSTRATIVE_NOTE } from '../config/legal';
+import { formatDate } from '../lib/format';
 import type { CommercialSource } from '../state/commercialStore';
 import styles from './ConfirmBanner.module.css';
 
 interface ConfirmBannerProps {
   source: CommercialSource;
+  asOf: string;
   total: number;
   toConfirm: number;
   onConfirm: () => void;
@@ -12,7 +14,7 @@ interface ConfirmBannerProps {
 }
 
 /** What is being shown, and how many buildings still need their certificate confirmed. */
-export function ConfirmBanner({ source, total, toConfirm, onConfirm, onBackToSample }: ConfirmBannerProps) {
+export function ConfirmBanner({ source, asOf, total, toConfirm, onConfirm, onBackToSample }: ConfirmBannerProps) {
   return (
     <section className={styles.banner} aria-label="Portfolio shown">
       <p className={styles.text}>
@@ -28,7 +30,8 @@ export function ConfirmBanner({ source, total, toConfirm, onConfirm, onBackToSam
               Back to the sample
             </button>
           </>
-        )}
+        )}{' '}
+        Certificate data as of {formatDate(asOf)}.
       </p>
       {toConfirm > 0 && (
         <button type="button" className={styles.confirm} onClick={onConfirm}>

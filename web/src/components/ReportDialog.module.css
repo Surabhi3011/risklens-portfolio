@@ -1,0 +1,45 @@
+.narrow {
+  width: min(30rem, calc(100% - 2rem));
+}
+
+.fields {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.fields label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: var(--fs-sm);
+  font-weight: 550;
+}
+
+.fields input[type='text'] {
+  min-height: 2.25rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 0.875rem;
+}
+
+.fields input[type='color'] {
+  width: 4rem;
+  height: 2.25rem;
+  padding: 0.125rem;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.logo img {
+  max-width: 10rem;
+  max-height: 3rem;
+}
+
+.message {
+  color: var(--red);
+}

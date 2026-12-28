@@ -20,6 +20,10 @@ export const formatGbp = (n: number): string => gbpFull.format(n);
 export const formatInt = (n: number): string => int.format(n);
 export const formatPct = (n: number): string => `${n.toFixed(0)}%`;
 
-/** ISO date to "24 Mar 2028". Built from the date's own parts, so the reader's timezone can't shift it. */
-export const formatDate = (iso: string): string =>
-  new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** ISO date to "24 Mar 2028". Not Intl: some runtimes write "Sept", and a Date could shift the day by timezone. */
+export function formatDate(iso: string): string {
+  const [y = '', m, d] = iso.slice(0, 10).split('-');
+  return `${String(Number(d))} ${MONTHS[Number(m) - 1] ?? ''} ${y}`;
+}

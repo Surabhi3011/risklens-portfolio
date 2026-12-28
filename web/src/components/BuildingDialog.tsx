@@ -4,8 +4,8 @@ import { registerUrl } from '../lib/commercialMatch';
 import { certificateExpiry } from '../lib/exposure';
 import { assetLabel, type ReviewedAsset } from '../lib/exposurePortfolio';
 import { formatDate, formatGbp, formatInt } from '../lib/format';
-import { EXPOSURE_NOTE, PAYBACK_LABEL } from '../lib/labels';
-import type { CommercialCertificate, PaybackType, Rules } from '../types';
+import { EXPOSURE_NOTE, PAYBACK_LABEL, PAYBACK_ORDER } from '../lib/labels';
+import type { CommercialCertificate, Rules } from '../types';
 import styles from './BuildingDialog.module.css';
 import { StatusPill } from './StatusPill';
 
@@ -20,8 +20,6 @@ interface BuildingDialogProps {
   onNext: () => void;
   onClose: () => void;
 }
-
-const PAYBACK_ORDER: readonly PaybackType[] = ['short', 'medium', 'long', 'other'];
 
 function RegisterLink({ certificate }: { certificate: CommercialCertificate }) {
   const url = registerUrl(certificate);

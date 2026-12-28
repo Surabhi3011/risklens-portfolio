@@ -4,7 +4,7 @@ import Papa from 'papaparse';
 import { describe, expect, it } from 'vitest';
 import type { CommercialAsset, CommercialCertificate } from '../types';
 import { buildExposureCsv } from './commercialCsv';
-import { budgetRange, exposureKpis, priorityList, reasonText, reviewPortfolio, timelinePosition } from './exposurePortfolio';
+import { budgetRange, exposureKpis, openQuestions, priorityList, reasonText, reviewPortfolio, timelinePosition } from './exposurePortfolio';
 import { parseCommercialSample, parseRules } from './loadData';
 
 const rules = parseRules(
@@ -92,6 +92,32 @@ describe('budgetRange', () => {
     expect(budgetRange(reviewed, { low: 50, high: null }).range).toBeNull();
     expect(budgetRange(reviewed, { low: 80, high: 50 }).range).toBeNull();
     expect(budgetRange(reviewed, { low: 50, high: 80 }).range).toEqual([400_000, 640_000]);
+  });
+});
+
+describe('openQuestions', () => {
+  const questions = (over: Partial<CommercialAsset>): string[] =>
+    reviewPortfolio([asset('x', over)], rules).flatMap((r) => openQuestions(r));
+
+  it('asks nothing when the facts are complete', () => {
+    expect(questions({})).toEqual([]);
+  });
+
+  it('asks for whatever would change or complete the result', () => {
+    expect(questions({ certificate: null, candidates: [cert(), cert()] })).toEqual([
+      'Which of the 2 certificates at LS1 1AA is this building?',
+    ]);
+    expect(questions({ certificate: null, candidates: [cert()], none_match: true })[0]).toMatch(/^No certificate over 1,000 m² was found/);
+    expect(questions({ certificate: cert({ lodgement_date: '2014-05-01' }) })[0]).toMatch(/^Is there a newer EPC/);
+    expect(questions({ certificate: cert({ floor_area_m2: 600 }) })[0]).toMatch(/^What is the floor area of the whole building/);
+    expect(questions({ building_area_m2: 900 })[0]).toBe(
+      'The certificate records 2,000 m² but the building area supplied is 900 m². Which is right?',
+    );
+    expect(questions({ annual_rent_gbp: null, lease_end: null })).toEqual(['What is the annual rent?', 'When does the lease end?']);
+  });
+
+  it('asks nothing about owner-occupied buildings', () => {
+    expect(questions({ tenure: 'owner_occupied', certificate: null })).toEqual([]);
   });
 });
 

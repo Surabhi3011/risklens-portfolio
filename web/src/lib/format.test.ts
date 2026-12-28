@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { formatGbpCompact } from './format';
+import { formatDate, formatGbpCompact } from './format';
 
 it.each([
   [0, '£0'],
@@ -13,4 +13,8 @@ it.each([
   [-1500, '-£1.5k'],
 ])('formats %d as %s', (n, expected) => {
   expect(formatGbpCompact(n)).toBe(expected);
+});
+
+it('formats ISO dates the same way everywhere', () => {
+  expect(formatDate('2030-09-05')).toBe('5 Sep 2030');
 });

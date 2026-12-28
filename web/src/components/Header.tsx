@@ -6,17 +6,20 @@ interface HeaderProps {
   /** The V1 residential demo rather than the commercial review. */
   residential?: boolean;
   onSwitchView?: () => void;
-  asOf: string | null;
+  /** Residential view only. */
+  asOf?: string | null;
   uploaded?: boolean;
   onUpload?: () => void;
   onExportCsv?: () => void;
   onExportPdf?: () => void;
+  /** Commercial view: opens the report settings. */
+  onReport?: () => void;
   exporting?: boolean;
 }
 
 const ICON = { size: 16, strokeWidth: 2, 'aria-hidden': true } as const;
 
-export function Header({ residential = false, onSwitchView, asOf, uploaded = false, onUpload, onExportCsv, onExportPdf, exporting = false }: HeaderProps) {
+export function Header({ residential = false, onSwitchView, asOf = null, uploaded = false, onUpload, onExportCsv, onExportPdf, onReport, exporting = false }: HeaderProps) {
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
@@ -30,15 +33,24 @@ export function Header({ residential = false, onSwitchView, asOf, uploaded = fal
           </div>
         </div>
 
-        <div className={styles.meta}>
-          <span className={`${styles.badge} ${uploaded ? styles.badgeUpload : ''}`}>
-            <span className={styles.dot} aria-hidden="true" />
-            {uploaded ? 'Uploaded portfolio' : residential ? 'Demo portfolio' : 'Sample portfolio'}
-          </span>
-          <span className={styles.asOf}>Rules as of {asOf ?? '…'}</span>
-        </div>
+        {/* The commercial view shows its source and data date in the banner below. */}
+        {residential && (
+          <div className={styles.meta}>
+            <span className={`${styles.badge} ${uploaded ? styles.badgeUpload : ''}`}>
+              <span className={styles.dot} aria-hidden="true" />
+              {uploaded ? 'Uploaded portfolio' : 'Demo portfolio'}
+            </span>
+            <span className={styles.asOf}>Rules as of {asOf ?? '…'}</span>
+          </div>
+        )}
 
         <div className={styles.actions}>
+          {!residential && (
+            <a className={styles.link} href={`${import.meta.env.BASE_URL}sample-report.pdf`} target="_blank" rel="noreferrer">
+              <FileText {...ICON} />
+              <span>Sample report</span>
+            </a>
+          )}
           {onSwitchView && (
             <button type="button" className={styles.link} onClick={onSwitchView}>
               <ArrowLeftRight {...ICON} />
@@ -60,6 +72,12 @@ export function Header({ residential = false, onSwitchView, asOf, uploaded = fal
                 </button>
               )}
             </span>
+          )}
+          {onReport && (
+            <button type="button" className={styles.ghost} onClick={onReport}>
+              <FileText {...ICON} />
+              <span>Build report</span>
+            </button>
           )}
           {onUpload && (
             <button type="button" className={styles.primary} onClick={onUpload}>

@@ -33,6 +33,7 @@ export const EXPOSURE_NOTE: Record<ExposureStatus, string> = {
   out_of_scope: 'Owner-occupied. The minimum standards apply to let property.',
 };
 
+export const PAYBACK_ORDER: readonly PaybackType[] = ['short', 'medium', 'long', 'other'];
 export const PAYBACK_LABEL: Record<PaybackType, string> = { short: 'Short', medium: 'Medium', long: 'Long', other: 'Other' };
 
 export const LIKELIHOOD_LABEL: Record<Likelihood, string> = {
