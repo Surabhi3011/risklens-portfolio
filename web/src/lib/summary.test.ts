@@ -14,8 +14,8 @@ describe('portfolioSummary', () => {
     expect(portfolioSummary(assets, rules)).toEqual([
       'This selection of 180 assets (150 residential, 30 commercial) across 4 local authorities was screened against current and upcoming EPC rules and Environment Agency flood data.',
       '72 assets (40%) are rated EPC D or below.',
-      '14 assets need action now: 1 fails the minimum standard in force today and 13 are let without a valid EPC.',
-      'On current certificates, 70 assets would be non-compliant by October 2030, rising to 72 by 2031 if the announced non-domestic requirement is legislated.',
+      '14 assets need action now: 1 fails the minimum standard in force today and 13 have no valid EPC on record.',
+      'On current certificates, 70 assets would fall short of the required EPC by October 2030, rising to 72 by 2031 if the announced non-domestic requirement is legislated.',
       '42 assets (23%) are in Flood Zone 3, and 48 have a high flood risk from at least one source.',
       'The indicative upgrade budget is £973k across 65 assets, 9 of them at the government average cost because the EPC gives none; 7 more have no cost estimate.',
       '28 assets are in the Act now tier.',
@@ -28,9 +28,9 @@ describe('portfolioSummary', () => {
       'This selection of 5 assets (all commercial) across 1 local authority was screened against current and upcoming EPC rules and Environment Agency flood data.',
       '2 assets (40%) are rated EPC D or below.',
       'No assets fail the minimum EPC standard in force today.',
-      'On current certificates, 1 asset would be non-compliant by 2031 if the announced non-domestic requirement is legislated.',
+      'On current certificates, 1 asset would fall short of the required EPC by 2031 if the announced non-domestic requirement is legislated.',
       'No assets are in Flood Zone 3 or at high flood risk from any source.',
-      'The one non-compliant asset has no published cost estimate.',
+      'The one asset short of the required EPC has no published cost estimate.',
       'No assets are in the Act now tier.',
     ]);
   });
@@ -38,7 +38,7 @@ describe('portfolioSummary', () => {
   it('says "unchanged" when a later milestone adds no assets', () => {
     const york = portfolioSummary(assets.filter((a) => a.la_name === 'York'), rules);
     expect(york[3]).toBe(
-      'On current certificates, 21 assets would be non-compliant by October 2030, unchanged at 21 by 2031 if the announced non-domestic requirement is legislated.',
+      'On current certificates, 21 assets would fall short of the required EPC by October 2030, unchanged at 21 by 2031 if the announced non-domestic requirement is legislated.',
     );
   });
 

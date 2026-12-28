@@ -1,11 +1,12 @@
 // CSV export of the enriched assets in the current filter (PLAN.md P3.3). Pure builder + a small download helper.
+import { STATUS_LABEL } from './labels';
 import Papa from 'papaparse';
 import type { Asset, Rules } from '../types';
 
 /** Spreadsheet apps execute cells starting with these characters as formulas; prefix them so they stay text. */
 const FORMULA_START = /^[=+\-@\t\r]/;
 
-function safe(v: string | number | boolean | null): string | number | boolean | null {
+export function safe(v: string | number | boolean | null): string | number | boolean | null {
   return typeof v === 'string' && FORMULA_START.test(v) ? `'${v}` : v;
 }
 
@@ -71,7 +72,7 @@ export function assetToCsvRow(a: Asset, rules: Rules): CsvRow {
     flood_rivers_sea: a.flood.rofrs,
     flood_zone: a.flood.zone,
     flood_surface_water: a.flood.rofsw,
-    compliance_status: a.compliance.status,
+    compliance_status: STATUS_LABEL[a.compliance.status],
     failing_rule_id: a.compliance.failing_rule_id,
     rule_status: rule?.status ?? null,
     deadline,
@@ -125,7 +126,7 @@ export function downloadBlob(blob: Blob, fileName: string): void {
 }
 
 /** File-name stamp from the rules date and today, e.g. "risklens_assets_2026-11-10.csv". */
-export function exportFileName(kind: 'assets' | 'summary', ext: 'csv' | 'pdf', today = new Date()): string {
+export function exportFileName(kind: 'assets' | 'summary' | 'exposure' | '2031_report', ext: 'csv' | 'pdf', today = new Date()): string {
   const d = `${String(today.getFullYear())}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
   return `risklens_${kind}_${d}.${ext}`;
 }

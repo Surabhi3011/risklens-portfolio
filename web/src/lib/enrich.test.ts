@@ -41,8 +41,6 @@ const EMPTY: JoinedRow = {
   p_rofsw: null,
   p_median_band_residential: null,
   p_median_lodgement_residential: null,
-  p_median_band_commercial: null,
-  p_median_lodgement_commercial: null,
 };
 const ROW: PortfolioRow = {
   asset_id: 'A1',
@@ -52,6 +50,10 @@ const ROW: PortfolioRow = {
   tenure: 'rented',
   floor_area_m2: null,
   value_gbp: null,
+  asset_name: null,
+  building_area_m2: null,
+  annual_rent_gbp: null,
+  lease_end: null,
 };
 const LOCATED: Partial<JoinedRow> = { f_lat: 53.96, f_lon: -1.08, f_la_code: 'E06000014', f_rofrs: 'high', f_zone: '3', f_rofsw: 'none' };
 
@@ -110,6 +112,15 @@ describe('enrichRow', () => {
       scores: { compliance: 0, flood: 50, data_quality: 50 },
       value_gbp: 311865,
     });
+  });
+
+  it('never gives a commercial row a postcode median', () => {
+    const out = enrichRow(
+      { ...ROW, uprn: null, use: 'commercial' },
+      { ...EMPTY, p_lat: 53.95, p_lon: -1.09, p_la_code: 'E06000014', p_median_band_residential: 'C', p_median_lodgement_residential: '2019-06-01' },
+      ctx,
+    );
+    expect(out.covered && out.asset).toMatchObject({ match_level: 'none', epc: { band_current: null }, compliance: { status: 'no_epc' } });
   });
 
   it('uses client floor area and value, and leaves commercial values empty otherwise', () => {

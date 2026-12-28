@@ -103,7 +103,7 @@ Recommendations:
 - **Domestic** files give `certificate_number, improvement_item, improvement_summary_text, indicative_cost`, mapped to `lmk_key, improvement_item, summary, indicative_cost`. Cost is a text range such as "£100 - £350", with inconsistent currency symbols. The ETL takes the one or two numbers and parses them to `cost_low`, `cost_high` and `cost_mid`.
 - **Non-domestic** files give `certificate_number, recommendation_item, recommendation, payback_type`. They carry **no cost**, so commercial costs fall back to `fallback_upgrade_cost_gbp.commercial`.
 
-Keep only the latest certificate per **(UPRN, use)** (max `lodgement_date`, ties broken by `lmk_key`). Some UPRNs carry both a domestic and a non-domestic certificate. Certificates without a UPRN are excluded from the per-UPRN table. An EPC is valid for 10 years (`rules.json` `data_quality.epc_valid_years`), so flag `epc_expired` when `lodgement_date` is more than 10 years before `rules.json` `as_of`. A certificate lodged exactly 10 years before is still valid.
+Keep only the latest certificate per **(UPRN, use)** (max `lodgement_date`, ties broken by `lmk_key`). Some UPRNs carry both a domestic and a non-domestic certificate. Certificates without a UPRN are excluded from the per-UPRN table. An EPC is valid for 10 years (`rules.json` `data_quality.epc_valid_years`), and its last valid day is the day before the 10th anniversary, as the register shows it (lodged 5 July 2010, expired 4 July 2020). Flag `epc_expired` when that day is before `rules.json` `as_of`. In the commercial view, uploads are judged as of today instead.
 
 ### 3.2 Portfolio CSV (demo sample and client upload)
 
@@ -112,10 +112,16 @@ Keep only the latest certificate per **(UPRN, use)** (max `lodgement_date`, ties
 | asset_id | string | yes | e.g. `RL-0001` |
 | uprn | string | preferred | numeric string |
 | postcode | string | if no UPRN | normalised to `pcds` format |
-| use | enum `residential` \| `commercial` | yes | |
+| use | enum `residential` \| `commercial` | optional | blank means commercial (V2) |
 | tenure | enum `rented` \| `owner_occupied` | yes | MEES applies only to rented |
 | floor_area_m2 | number | optional | falls back to EPC value |
 | value_gbp | number | optional | overrides the HPI estimate |
+| asset_name | string | optional | V2, commercial: name shown in the report |
+| building_area_m2 | number | optional | V2, commercial: whole building, not one unit |
+| annual_rent_gbp | number | optional | V2, commercial: 0 is allowed (vacant), blank means unknown |
+| lease_end | date | optional | V2, commercial: `YYYY-MM-DD` or `DD/MM/YYYY` |
+
+In V2 a blank `use` means commercial. Commercial rows are matched by UPRN, or the user picks a certificate at the postcode (`commercialMatch.ts`). They never get a postcode median, in either view.
 
 ### 3.3 Enriched asset (GeoJSON feature properties, TS type `Asset`)
 
@@ -159,6 +165,8 @@ Geometry is a point taken from OS Open UPRN, or the ONSPD postcode centroid when
 | `uprn_flood.parquet` | uprn, lat, lon, la_code, rofrs, zone, rofsw | flood bands + location + LA by UPRN, for every UPRN in demo areas |
 | `postcode_lookup.parquet` | postcode, lat, lon, la_code, rofrs, zone, rofsw (worst over the postcode centroid and EPC-located UPRNs in the postcode), median_band_residential, median_lodgement_residential, median_band_commercial, median_lodgement_commercial | postcode-level fallback (median band by rank; the worse middle value for even counts) |
 | `hpi.parquet` | la_code, property_type, avg_price, month | latest month only |
+| `commercial_large.parquet` | certificate_number, uprn, postcode, la_code, la_name, band_current, score_current, floor_area_m2, lodgement_date, property_type, lat, lon, recs (native list of {item, text, payback_type}) | V2: large commercial certificates, England and Wales. Certificates without a UPRN are in the next file. `la_code` is null where the register gives none; `lat`/`lon` are null where the UPRN is not in OS Open UPRN. `payback_type` is short, medium, long or other. Recommendation text that contains an address is withheld, and "Insert Recommendation here" placeholders are dropped |
+| `commercial_large_no_uprn.parquet` | as above, without uprn, lat and lon | V2: still-valid large certificates that have no UPRN, for postcode search only. They can't be de-duplicated, so a building may appear more than once or have a newer certificate elsewhere |
 
 Target a total size under 25 MB. If the files are larger, reduce the demo areas.
 
@@ -171,7 +179,7 @@ Target a total size under 25 MB. If the files are larger, reduce the demo areas.
     { "id": "dom_mees_current", "use": "residential", "tenure": "rented", "min_band": "E", "deadline": null, "status": "in_force" },
     { "id": "dom_mees_2030", "use": "residential", "tenure": "rented", "min_band": "C", "deadline": "2030-10-01", "status": "confirmed_policy", "note": "EPC C or equivalent; new EPC metrics may change the mapping" },
     { "id": "nondom_mees_current", "use": "commercial", "tenure": "rented", "min_band": "E", "deadline": null, "status": "in_force" },
-    { "id": "nondom_mees_2031", "use": "commercial", "tenure": "rented", "min_band": "B", "min_floor_area_m2": 1000, "deadline": "2031-01-01", "status": "announced", "note": "Where cost-effective; subject to secondary legislation; exact date TBC" }
+    { "id": "nondom_mees_2031", "use": "commercial", "tenure": "rented", "min_band": "B", "floor_area_over_m2": 1000, "deadline": "2031-01-01", "status": "announced", "note": "Where cost-effective; subject to secondary legislation; exact date TBC" }
   ],
   "weights": { "compliance": 0.5, "flood": 0.35, "data_quality": 0.15 },
   "tiers": { "watch": 30, "act": 60 },
@@ -202,7 +210,7 @@ Scoring:
   - If none are available (and always for `no_epc`), use the fallback from config. If the fallback is `TODO`, the value is null and the UI shows "cost unknown".
   - `upgrade_cost_source` records which branch applied (`recommendations`, `fallback`, `not_required`, or null). The UI labels fallback figures as a government average.
   - The residential fallback is £5,400: the average spend per property to reach the 2030 standard, from the DESNZ impact assessment cited in the January 2026 government response on privately rented homes (cost cap £10,000). No open per-building figure was found for non-domestic buildings, so the commercial fallback stays `TODO`.
-- **Rules with `min_floor_area_m2`** apply only when the floor area is known and at least that size.
+- **Rules with `floor_area_over_m2`** apply only when the floor area is known and strictly greater than that size (exactly 1,000 m² is not covered).
 - **Data-quality age** is measured against `as_of`. "Under 5 years" means lodged strictly after `as_of` minus 5 years.
 - **Shared fixture:** the cases in `etl/tests/fixtures/scoring_cases.json` are hand-checked, and both pytest and vitest run them.
 
@@ -220,7 +228,9 @@ The 2031 date is a placeholder for "2031". Display it as "2031", not a specific 
 | 5 | `05_hpi.py` | `hpi.parquet` |
 | 6 | `06_sample_portfolio.py` | `portfolio_sample.csv` (180 rows, fixed random seed, ~40% below C) |
 | 7 | `07_enrich_score.py` | `portfolio_enriched.geojson` (EPSG:4326), plus `uprn_epc.parquet` and `postcode_lookup.parquet` |
-| — | `run_all.py` | runs 1–7 and copies outputs to `web/public/data/` |
+| 8 | `08_national_commercial.py` | `commercial_large.parquet` (England and Wales; latest certificate per UPRN, then floor area over 1,000 m²), `commercial_large_no_uprn.parquet` |
+| 9 | `09_commercial_sample.py` | `commercial_sample.json` (24 real certificates; owner, names, rents, leases and building areas made up and labelled illustrative) |
+| — | `run_all.py` | runs 1–9 and copies outputs to `web/public/data/` |
 
 ## 6. Front end (`web/src/`)
 

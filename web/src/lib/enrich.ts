@@ -29,8 +29,6 @@ export interface JoinedRow {
   p_rofsw: string | null;
   p_median_band_residential: string | null;
   p_median_lodgement_residential: string | null;
-  p_median_band_commercial: string | null;
-  p_median_lodgement_commercial: string | null;
 }
 
 /** HPI average price keyed by `${la_code}|${property_type}`. */
@@ -64,7 +62,7 @@ function parseJson<T>(s: string | null, fallback: T): T {
 export function enrichRow(row: PortfolioRow, j: JoinedRow, ctx: EnrichContext): EnrichOutcome {
   const { rules } = ctx;
 
-  // Match level: UPRN (EPC for this UPRN and use), else the postcode's median EPC for this use, else none.
+  // Match level: UPRN (EPC for this UPRN and use), else the postcode's median EPC (residential only), else none.
   let match: PortfolioAsset['match_level'] = 'none';
   let band: Band | null = null;
   let bandPotential: Band | null = null;
@@ -74,8 +72,8 @@ export function enrichRow(row: PortfolioRow, j: JoinedRow, ctx: EnrichContext): 
   let ptype: string | null = null;
   let top3: Recommendation[] = [];
   let costs: (number | null)[] = [];
-  const medianBand = row.use === 'residential' ? j.p_median_band_residential : j.p_median_band_commercial;
-  const medianLodged = row.use === 'residential' ? j.p_median_lodgement_residential : j.p_median_lodgement_commercial;
+  // Residential only: a neighbour's band is not evidence about a commercial building (PLAN-V2.md rule 3).
+  const medianBand = row.use === 'residential' ? j.p_median_band_residential : null;
 
   if (j.epc_band_current !== null) {
     match = 'uprn';
@@ -90,7 +88,7 @@ export function enrichRow(row: PortfolioRow, j: JoinedRow, ctx: EnrichContext): 
   } else if (asBand(medianBand) !== null) {
     match = 'postcode';
     band = asBand(medianBand);
-    lodged = medianLodged;
+    lodged = j.p_median_lodgement_residential;
   }
 
   // Location, LA and flood: from the UPRN when known, else the postcode; otherwise not covered by the demo areas.

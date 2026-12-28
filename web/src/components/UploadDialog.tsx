@@ -1,16 +1,39 @@
 import Papa from 'papaparse';
 import { useEffect, useId, useRef, useState } from 'react';
-import { MAX_FILE_BYTES, MAX_ROWS, type PortfolioRow, type ValidationResult, validateUpload } from '../lib/validateUpload';
+import { decodeCsv, MAX_FILE_BYTES, MAX_ROWS, type PortfolioRow, type ValidationResult, validateUpload } from '../lib/validateUpload';
 import styles from './UploadDialog.module.css';
 
 interface UploadDialogProps {
+  /** Copy, columns and sample file for the V1 residential demo instead of the commercial review. */
+  residential?: boolean;
   open: boolean;
   onClose: () => void;
   /** Enrich the valid rows. Rejects with an error to show in the dialog. */
   onSubmit: (rows: PortfolioRow[], fileName: string) => Promise<void>;
 }
 
-const SAMPLE_URL = `${import.meta.env.BASE_URL}data/portfolio_sample.csv`;
+const DATA = `${import.meta.env.BASE_URL}data/`;
+
+const COMMON_SPEC: [string, string, string][] = [
+  ['asset_id', 'Yes', 'Your reference, unique per row'],
+  ['tenure', 'Yes', 'rented or owner_occupied (EPC rules apply to rented)'],
+  ['uprn', 'Preferred', 'Unique Property Reference Number, digits only'],
+  ['postcode', 'If no UPRN', 'UK postcode'],
+];
+const RESIDENTIAL_SPEC: typeof COMMON_SPEC = [
+  ...COMMON_SPEC,
+  ['use', 'No', 'residential or commercial (blank means commercial)'],
+  ['floor_area_m2', 'No', 'Overrides the EPC floor area'],
+  ['value_gbp', 'No', 'Overrides the house price index estimate'],
+];
+const COMMERCIAL_SPEC: typeof COMMON_SPEC = [
+  ...COMMON_SPEC,
+  ['asset_name', 'No', 'The name to show in the report'],
+  ['building_area_m2', 'No', 'Floor area of the whole building, not one unit'],
+  ['annual_rent_gbp', 'No', 'Current annual rent'],
+  ['lease_end', 'No', '2028-03-24 or 24/03/2028'],
+  ['use', 'No', 'Blank means commercial. Residential rows are skipped'],
+];
 const ERRORS_SHOWN = 50;
 
 type State =
@@ -19,7 +42,7 @@ type State =
   | { kind: 'failed'; fileName: string; message: string }
   | { kind: 'done'; fileName: string; result: ValidationResult };
 
-export function UploadDialog({ open, onClose, onSubmit }: UploadDialogProps) {
+export function UploadDialog({ residential = false, open, onClose, onSubmit }: UploadDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [state, setState] = useState<State>({ kind: 'empty' });
@@ -34,24 +57,23 @@ export function UploadDialog({ open, onClose, onSubmit }: UploadDialogProps) {
     if (!open && d.open) d.close();
   }, [open]);
 
-  const handleFile = (file: File): void => {
+  const handleFile = async (file: File): Promise<void> => {
     setSubmitError(null);
     if (file.size > MAX_FILE_BYTES) {
       setState({ kind: 'failed', fileName: file.name, message: 'The file is larger than 5 MB.' });
       return;
     }
     setState({ kind: 'parsing', fileName: file.name });
-    Papa.parse<Record<string, string>>(file, {
-      header: true,
-      skipEmptyLines: 'greedy',
-      transformHeader: (h) => (h.charCodeAt(0) === 0xfeff ? h.slice(1) : h).trim(), // strip a UTF-8 BOM
-      complete: (res) => {
-        setState({ kind: 'done', fileName: file.name, result: validateUpload(res.meta.fields ?? [], res.data) });
-      },
-      error: (e) => {
-        setState({ kind: 'failed', fileName: file.name, message: e.message });
-      },
-    });
+    try {
+      const res = Papa.parse<Record<string, string>>(decodeCsv(await file.arrayBuffer()), {
+        header: true,
+        skipEmptyLines: 'greedy',
+        transformHeader: (h) => h.trim(),
+      });
+      setState({ kind: 'done', fileName: file.name, result: validateUpload(res.meta.fields ?? [], res.data) });
+    } catch (e) {
+      setState({ kind: 'failed', fileName: file.name, message: e instanceof Error ? e.message : String(e) });
+    }
   };
 
   const result = state.kind === 'done' ? state.result : null;
@@ -84,16 +106,28 @@ export function UploadDialog({ open, onClose, onSubmit }: UploadDialogProps) {
 
       <div className={styles.body}>
         <p className={styles.privacy}>
-          Your file stays on this device. It is read and enriched in your browser and never sent to a server.
+          Your file is processed in your browser and is not uploaded to us.
         </p>
 
         <p className={styles.lead}>
-          A CSV with one row per asset. Coverage is limited to the demo areas (York, Great Yarmouth, Westminster,
-          Hammersmith and Fulham); other rows are flagged “not covered in demo”.{' '}
-          <a className={styles.link} href={SAMPLE_URL} download="risklens_sample_portfolio.csv">
-            Download the sample CSV
-          </a>{' '}
-          <span className={styles.muted}>(180 demo assets)</span>
+          {residential ? (
+            <>
+              A CSV with one row per asset. Coverage is limited to the demo areas (York, Great Yarmouth, Westminster,
+              Hammersmith and Fulham); other rows are flagged “not covered in demo”.{' '}
+              <a className={styles.link} href={`${DATA}portfolio_sample.csv`} download="risklens_sample_portfolio.csv">
+                Download the sample CSV
+              </a>{' '}
+              <span className={styles.muted}>(180 demo assets)</span>
+            </>
+          ) : (
+            <>
+              A CSV with one row per building, anywhere in England and Wales. Rows with a UPRN are matched directly.
+              For the rest, you choose the right certificate from those over 1,000 m² at the postcode.{' '}
+              <a className={styles.link} href={`${DATA}commercial_template.csv`} download="risklens_template.csv">
+                Download a template
+              </a>
+            </>
+          )}
         </p>
 
         <label
@@ -109,7 +143,7 @@ export function UploadDialog({ open, onClose, onSubmit }: UploadDialogProps) {
             e.preventDefault();
             setDragging(false);
             const f = e.dataTransfer.files[0];
-            if (f) handleFile(f);
+            if (f) void handleFile(f);
           }}
         >
           <span className={styles.dropText}>Choose a CSV file or drop it here</span>
@@ -122,7 +156,7 @@ export function UploadDialog({ open, onClose, onSubmit }: UploadDialogProps) {
             className={styles.file}
             onChange={(e) => {
               const f = e.target.files?.[0];
-              if (f) handleFile(f);
+              if (f) void handleFile(f);
               e.target.value = '';
             }}
           />
@@ -189,41 +223,13 @@ export function UploadDialog({ open, onClose, onSubmit }: UploadDialogProps) {
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>asset_id</td>
-                  <td>Yes</td>
-                  <td>Your reference, unique per row</td>
-                </tr>
-                <tr>
-                  <td>uprn</td>
-                  <td>Preferred</td>
-                  <td>Unique Property Reference Number, digits only</td>
-                </tr>
-                <tr>
-                  <td>postcode</td>
-                  <td>If no UPRN</td>
-                  <td>UK postcode</td>
-                </tr>
-                <tr>
-                  <td>use</td>
-                  <td>Yes</td>
-                  <td>residential or commercial</td>
-                </tr>
-                <tr>
-                  <td>tenure</td>
-                  <td>Yes</td>
-                  <td>rented or owner_occupied (EPC rules apply to rented)</td>
-                </tr>
-                <tr>
-                  <td>floor_area_m2</td>
-                  <td>No</td>
-                  <td>Overrides the EPC floor area</td>
-                </tr>
-                <tr>
-                  <td>value_gbp</td>
-                  <td>No</td>
-                  <td>Overrides the house price index estimate</td>
-                </tr>
+                {(residential ? RESIDENTIAL_SPEC : COMMERCIAL_SPEC).map(([column, required, notes]) => (
+                  <tr key={column}>
+                    <td>{column}</td>
+                    <td>{required}</td>
+                    <td>{notes}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
         </details>
@@ -232,7 +238,7 @@ export function UploadDialog({ open, onClose, onSubmit }: UploadDialogProps) {
       <footer className={styles.foot}>
         {submitError && (
           <p className={styles.bad} role="alert">
-            Enrichment failed: {submitError}
+            Matching failed: {submitError}
           </p>
         )}
         {busy && <p className={styles.muted}>Matching against open data in your browser…</p>}
@@ -248,10 +254,10 @@ export function UploadDialog({ open, onClose, onSubmit }: UploadDialogProps) {
           }}
         >
           {busy
-            ? 'Enriching…'
+            ? 'Matching…'
             : result && result.errors.length === 0
-              ? `Enrich ${String(result.rows.length)} assets`
-              : 'Enrich assets'}
+              ? `Match ${String(result.rows.length)} ${result.rows.length === 1 ? 'row' : 'rows'}`
+              : 'Match rows'}
         </button>
       </footer>
     </dialog>

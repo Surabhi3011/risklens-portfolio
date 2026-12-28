@@ -182,7 +182,7 @@
     },
     {
       "name": "commercial_C_1500m2_fails_2031",
-      "why": "2031 B rule applies at >= 1000 m2; no costed recs and commercial fallback TODO -> null",
+      "why": "2031 B rule applies over 1000 m2; no costed recs and commercial fallback TODO -> null",
       "input": {
         "use": "commercial",
         "tenure": "rented",
@@ -249,6 +249,111 @@
         "tier": "low",
         "upgrade_cost_mid_gbp": 0.0,
         "upgrade_cost_source": "not_required"
+      }
+    },
+    {
+      "name": "commercial_C_999m2_2031_not_applicable",
+      "why": "999 m2 is below the 2031 threshold",
+      "input": {
+        "use": "commercial",
+        "tenure": "rented",
+        "match_level": "uprn",
+        "band_current": "C",
+        "floor_area_m2": 999.0,
+        "lodgement_date": "2025-01-10",
+        "flood": {
+          "rofrs": "none",
+          "zone": "none",
+          "rofsw": "none"
+        },
+        "rec_costs_mid": []
+      },
+      "expected": {
+        "compliance": {
+          "failing_rule_id": null,
+          "deadline": null,
+          "status": "compliant"
+        },
+        "scores": {
+          "compliance": 0,
+          "flood": 0,
+          "data_quality": 0,
+          "total": 0
+        },
+        "tier": "low",
+        "upgrade_cost_mid_gbp": 0.0,
+        "upgrade_cost_source": "not_required"
+      }
+    },
+    {
+      "name": "commercial_C_1000m2_2031_not_applicable",
+      "why": "exactly 1000 m2 is not over 1000 m2, so the 2031 rule does not apply",
+      "input": {
+        "use": "commercial",
+        "tenure": "rented",
+        "match_level": "uprn",
+        "band_current": "C",
+        "floor_area_m2": 1000.0,
+        "lodgement_date": "2025-01-10",
+        "flood": {
+          "rofrs": "none",
+          "zone": "none",
+          "rofsw": "none"
+        },
+        "rec_costs_mid": []
+      },
+      "expected": {
+        "compliance": {
+          "failing_rule_id": null,
+          "deadline": null,
+          "status": "compliant"
+        },
+        "scores": {
+          "compliance": 0,
+          "flood": 0,
+          "data_quality": 0,
+          "total": 0
+        },
+        "tier": "low",
+        "upgrade_cost_mid_gbp": 0.0,
+        "upgrade_cost_source": "not_required"
+      }
+    },
+    {
+      "name": "commercial_C_1000_1m2_fails_2031",
+      "why": "1000.1 m2 is over 1000 m2; no costed recs and commercial fallback TODO -> null",
+      "input": {
+        "use": "commercial",
+        "tenure": "rented",
+        "match_level": "uprn",
+        "band_current": "C",
+        "floor_area_m2": 1000.1,
+        "lodgement_date": "2025-01-10",
+        "flood": {
+          "rofrs": "none",
+          "zone": "none",
+          "rofsw": "none"
+        },
+        "rec_costs_mid": [
+          null,
+          null
+        ]
+      },
+      "expected": {
+        "compliance": {
+          "failing_rule_id": "nondom_mees_2031",
+          "deadline": "2031-01-01",
+          "status": "fails_future"
+        },
+        "scores": {
+          "compliance": 50,
+          "flood": 0,
+          "data_quality": 0,
+          "total": 25
+        },
+        "tier": "low",
+        "upgrade_cost_mid_gbp": null,
+        "upgrade_cost_source": null
       }
     },
     {
@@ -422,15 +527,15 @@
       }
     },
     {
-      "name": "epc_exactly_10_years_not_expired",
-      "why": "lodged exactly 10y before as_of is still valid; DQ 50; 25+7.5 = 32.5 -> 33",
+      "name": "epc_last_valid_day_not_expired",
+      "why": "valid until the day before the 10th anniversary (as on the register), so as_of is its last valid day; DQ 50; 25+7.5 = 32.5 -> 33",
       "input": {
         "use": "residential",
         "tenure": "rented",
         "match_level": "uprn",
         "band_current": "D",
         "floor_area_m2": 70.0,
-        "lodgement_date": "2016-11-09",
+        "lodgement_date": "2016-11-10",
         "flood": {
           "rofrs": "none",
           "zone": "none",
@@ -458,15 +563,15 @@
       }
     },
     {
-      "name": "epc_10_years_and_1_day_expired",
-      "why": "one day past 10y is expired",
+      "name": "epc_exactly_10_years_expired",
+      "why": "expired the day before its 10th anniversary, as on the register",
       "input": {
         "use": "residential",
         "tenure": "rented",
         "match_level": "uprn",
         "band_current": "D",
         "floor_area_m2": 70.0,
-        "lodgement_date": "2016-11-08",
+        "lodgement_date": "2016-11-09",
         "flood": {
           "rofrs": "none",
           "zone": "none",

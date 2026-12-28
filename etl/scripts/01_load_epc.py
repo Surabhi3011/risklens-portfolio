@@ -20,12 +20,16 @@ import pandas as pd
 import yaml
 
 from risklens_etl.epc import (
+    clean_common_fields,
     forbidden_columns,
     is_expired,
+    withhold_identifying,
     latest_per_key,
     normalise_band,
     normalise_tenure,
     parse_cost,
+    read_mapped,
+    zip_members,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -40,16 +44,6 @@ CERT_COLUMNS = [
 REC_COLUMNS = ["lmk_key", "improvement_item", "summary", "cost_low", "cost_high", "cost_mid", "payback_type"]
 
 log = logging.getLogger("01_load_epc")
-
-
-def read_mapped(source: Any, mapping: dict[str, str]) -> pd.DataFrame:
-    """Read only the mapped raw columns from a CSV path or file object, then rename them to internal names."""
-    df = pd.read_csv(source, usecols=list(mapping.values()), dtype=str, encoding="utf-8-sig")
-    return df.rename(columns={raw: internal for internal, raw in mapping.items()})
-
-
-def zip_members(zf: zipfile.ZipFile, prefix: str) -> list[str]:
-    return sorted(n for n in zf.namelist() if n.startswith(prefix) and n.endswith(".csv"))
 
 
 def load_certificates(cfg: dict[str, Any], demo: set[str]) -> pd.DataFrame:
@@ -82,14 +76,9 @@ def load_certificates(cfg: dict[str, Any], demo: set[str]) -> pd.DataFrame:
 
 
 def clean_certificates(certs: pd.DataFrame, aliases: dict[str, str], as_of: pd.Timestamp) -> pd.DataFrame:
-    certs["uprn"] = certs["uprn"].str.strip().where(lambda s: s.str.fullmatch(r"\d+", na=False))
-    certs["postcode"] = certs["postcode"].str.strip().str.upper()
-    certs["band_current"] = certs["band_current"].map(lambda v: normalise_band(v, aliases))
+    clean_common_fields(certs, aliases)
     certs["band_potential"] = certs["band_potential"].map(lambda v: normalise_band(v, aliases))
     certs["tenure"] = certs["tenure"].map(normalise_tenure)
-    certs["score_current"] = pd.to_numeric(certs["score_current"], errors="coerce")
-    certs["floor_area_m2"] = pd.to_numeric(certs["floor_area_m2"], errors="coerce")
-    certs["lodgement_date"] = pd.to_datetime(certs["lodgement_date"], errors="coerce")
 
     with_uprn = certs["uprn"].notna()
     log.info("certificates without a usable UPRN (excluded from per-UPRN table): %d", (~with_uprn).sum())
@@ -125,7 +114,7 @@ def load_recommendations(cfg: dict[str, Any], keep: set[str]) -> pd.DataFrame:
 
     recs = pd.concat([dom, nondom], ignore_index=True)
     recs["improvement_item"] = pd.to_numeric(recs["improvement_item"], errors="coerce").astype("Int64")
-    recs["summary"] = recs["summary"].str.strip()
+    recs["summary"] = withhold_identifying(recs["summary"].str.strip())
     for col in ("cost_low", "cost_high", "cost_mid"):
         recs[col] = pd.to_numeric(recs[col], errors="coerce")
     return recs[REC_COLUMNS].sort_values(["lmk_key", "improvement_item"]).reset_index(drop=True)

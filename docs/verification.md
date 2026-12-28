@@ -148,3 +148,14 @@ Lighthouse on the production build afterwards:
 **Desktop performance is now below the earlier 92.** With the more compact layout, about 70% of the map panel is visible in Lighthouse's 1350×940 desktop viewport at load, so MapLibre mounts immediately. Its single ~300 ms main-thread task dominates Total Blocking Time. Deferring the map further would only game the audit, because the map is genuinely visible. LCP (about 1.0 s) and CLS (0) are unaffected. The map and charts still load lazily when below the fold, which covers all phone layouts.
 
 **Decision (Surabhi, 2026-11-11):** accept the lower desktop performance score and keep the map loading automatically. A click-to-load map was offered as an alternative and declined.
+
+## 7. RiskLens 2031 (V2) review, 28 December 2026
+
+- **Register check:** 20 random certificates over 1,000 m² outside the four demo areas (2 Welsh, 3 without a UPRN) were compared with the public register. Band, area and issue date matched on all 20. Expiry was one day late on all 20; after the fix, all 20 match, including leap years.
+- **Headline figures:** the sample was recalculated separately in Python and matches the screen and the PDF: 24 buildings, 10 exposed, £2,295,000 illustrative rent, 7 certificates expiring before 2031, 4 to confirm.
+- **Four-area table (PLAN-V2.md section 1):** unchanged by the expiry fix: 3,080 on record, 2,313 valid, 1,141 valid but below B, 767 expired.
+- **Awkward uploads:** blank rent, expired certificate, exactly 1,000 m², repeated UPRN, unknown postcode, Welsh postcode, zero-padded UPRN, UPRN at a different postcode, "£" in an Excel CSV, and 500 rows (matched in 0.8 s).
+- **Keyboard and mobile:** building details open, tab and close from the keyboard, and focus returns to the row. No sideways scrolling at 375 px.
+- **Published text:** no street addresses found. 200 recommendation texts with an assessor's phone or email, and 5 naming a building, are now withheld.
+
+Not covered: screen readers, browsers other than Chromium, and candidates without a UPRN that a newer certificate may have replaced (the dialog tells the user to choose the newest).

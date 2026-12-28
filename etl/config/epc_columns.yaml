@@ -55,6 +55,7 @@ non_domestic:
       floor_area_m2: floor_area
       property_type: property_type
       lodgement_date: lodgement_date
+      # local_authority_label is read only by 08_national_commercial.py (see national_columns)
       # band_potential and tenure are not published for non-domestic certificates
   recommendations:
     member_prefix: recommendations-
@@ -63,3 +64,17 @@ non_domestic:
       improvement_item: recommendation_item
       summary: recommendation
       payback_type: payback_type
+  # Extra certificate column for the national file (08_national_commercial.py).
+  national_columns:
+    la_name: local_authority_label
+  # Raw payback_type -> published value. These four are the only values in the November 2026 release;
+  # a new value fails the run. The register gives no year ranges, so none are stated here.
+  payback_types: { "SHORT": short, "MEDIUM": medium, "LONG": long, "OTHER": other }
+  # Recommendations whose text names the building: certificate -> recommendation_item. Found on 28 December 2026 by
+  # comparing each text with the address fields in the raw file. Repeat that check when the raw data is refreshed.
+  withhold_recommendations:
+    9297-3058-0561-0700-5695: 10
+    0980-0139-4099-0123-0002: 16
+    0660-0333-7849-4702-8092: 1
+    0894-0327-4730-6890-6313: 1
+    9020-6988-0343-7672-3044: 1

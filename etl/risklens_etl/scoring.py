@@ -9,6 +9,7 @@ Both implementations are checked against etl/tests/fixtures/scoring_cases.json. 
 from __future__ import annotations
 
 import json
+from datetime import date, timedelta
 import math
 from pathlib import Path
 from typing import Any, Literal, TypedDict
@@ -74,9 +75,15 @@ def shift_years(iso_date: str, years: int) -> str:
     return f"{y:04d}-{m:02d}-{d:02d}"
 
 
+def expiry_date(lodgement_date: str, valid_years: int) -> str:
+    """Last valid day: the day before the anniversary, as the EPC register shows it (29 Feb 2016 -> 28 Feb 2026)."""
+    y, m, d = (int(p) for p in lodgement_date[:10].split("-"))
+    return (date(y + valid_years, m, 1) + timedelta(days=d - 2)).isoformat()
+
+
 def is_expired(lodgement_date: str | None, as_of: str, valid_years: int) -> bool:
-    """True if there is no date, or the certificate is more than valid_years old at as_of."""
-    return lodgement_date is None or lodgement_date[:10] < shift_years(as_of, -valid_years)
+    """True if there is no date, or the certificate's last valid day is before as_of."""
+    return lodgement_date is None or expiry_date(lodgement_date, valid_years) < as_of
 
 
 def band_fails(band: str, min_band: str) -> bool:
@@ -87,10 +94,10 @@ def band_fails(band: str, min_band: str) -> bool:
 def rule_applies(rule: dict[str, Any], a: ScoreInput) -> bool:
     if rule["use"] != a["use"] or rule["tenure"] != a["tenure"]:
         return False
-    min_area = rule.get("min_floor_area_m2")
-    if min_area is not None:
+    over_area = rule.get("floor_area_over_m2")
+    if over_area is not None:
         # Unknown floor area: we can't show the size threshold is met, so the rule doesn't apply.
-        return a["floor_area_m2"] is not None and a["floor_area_m2"] >= min_area
+        return a["floor_area_m2"] is not None and a["floor_area_m2"] > over_area
     return True
 
 

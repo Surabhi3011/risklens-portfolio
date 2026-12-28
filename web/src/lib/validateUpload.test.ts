@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import Papa from 'papaparse';
 import { describe, expect, it } from 'vitest';
-import { normalisePostcode, validateUpload } from './validateUpload';
+import { decodeCsv, normalisePostcode, parseDate, validateUpload } from './validateUpload';
 
 function parse(csv: string): ReturnType<typeof validateUpload> {
   const res = Papa.parse<Record<string, string>>(csv, { header: true, skipEmptyLines: 'greedy' });
@@ -41,6 +41,10 @@ describe('validateUpload', () => {
       tenure: 'owner_occupied',
       floor_area_m2: 85.5,
       value_gbp: 250000,
+      asset_name: null,
+      building_area_m2: null,
+      annual_rent_gbp: null,
+      lease_end: null,
     });
   });
 
@@ -68,6 +72,54 @@ describe('validateUpload', () => {
     expect(at(4)).toEqual(['uprn', 'use', 'tenure', 'value_gbp']);
     expect(at(5)).toEqual(['-']);
     expect(at(6)).toEqual(['postcode']);
+  });
+
+  it('reads the V2 commercial columns, and use defaults to commercial', () => {
+    const r = parse(
+      'asset_id,asset_name,postcode,tenure,building_area_m2,annual_rent_gbp,lease_end\n' +
+        'B1,Mill House,LS1 1AA,rented,"2,400","£420,000",24/03/2028\n' +
+        'B2,,LS1 1AA,rented,,,\n' +
+        'B3,,LS1 1AA,rented,,0,\n',
+    );
+    expect(r.errors).toEqual([]);
+    expect(r.rows[0]).toMatchObject({
+      use: 'commercial',
+      asset_name: 'Mill House',
+      building_area_m2: 2400,
+      annual_rent_gbp: 420000,
+      lease_end: '2028-03-24',
+    });
+    expect(r.rows[1]).toMatchObject({ asset_name: null, building_area_m2: null, annual_rent_gbp: null, lease_end: null });
+    expect(r.rows[2]?.annual_rent_gbp).toBe(0); // vacant is not the same as unknown
+  });
+
+  it('rejects bad V2 values and warns when a UPRN is repeated', () => {
+    const r = parse(
+      'asset_id,uprn,tenure,building_area_m2,annual_rent_gbp,lease_end\n' +
+        'B1,5,rented,-1,abc,31/02/2028\n' +
+        'B2,6,rented,,,\n' +
+        'B3,6,rented,,,\n',
+    );
+    expect(r.errors.map((e) => e.column)).toEqual(['building_area_m2', 'annual_rent_gbp', 'lease_end']);
+    expect(r.warnings.map((w) => w.message)).toEqual(['UPRN 6 is on lines 3 and 4. Both rows are counted.']);
+  });
+
+  it('reads Excel files saved as Windows-1252 or UTF-8, and UPRNs with leading zeros', () => {
+    const text = 'asset_id,uprn,tenure,annual_rent_gbp\nB1,000025097043,rented,"£100,000"\n';
+    const latin1 = Uint8Array.from(text, (ch) => ch.charCodeAt(0)); // "£" is the single byte A3
+    for (const bytes of [latin1, new TextEncoder().encode(`\ufeff${text}`)]) {
+      const r = parse(decodeCsv(bytes.buffer));
+      expect(r.errors).toEqual([]);
+      expect(r.rows[0]).toMatchObject({ asset_id: 'B1', uprn: '25097043', annual_rent_gbp: 100_000 });
+    }
+  });
+
+  it('parses ISO and UK dates only', () => {
+    expect(parseDate('2028-03-24')).toBe('2028-03-24');
+    expect(parseDate('4/3/2028')).toBe('2028-03-04');
+    expect(parseDate('03/24/2028')).toBeNull();
+    expect(parseDate('24/03/28')).toBeNull();
+    expect(parseDate('2028')).toBeNull();
   });
 
   it('warns about unknown columns but still validates', () => {

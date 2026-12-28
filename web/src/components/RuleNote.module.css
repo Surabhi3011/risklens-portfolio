@@ -1,0 +1,19 @@
+.note {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.note h2 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--fs-base);
+  color: var(--text);
+}
+
+.note p {
+  max-width: 75ch;
+  margin: 0 0 var(--space-1);
+}
+
+.note a {
+  color: var(--accent);
+}

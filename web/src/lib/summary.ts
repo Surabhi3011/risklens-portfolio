@@ -48,7 +48,7 @@ export function portfolioSummary(list: readonly Asset[], rules: Rules): string[]
   if (failsNow + noEpc > 0) {
     const parts: string[] = [];
     if (failsNow > 0) parts.push(`${formatInt(failsNow)} ${failsNow === 1 ? 'fails' : 'fail'} the minimum standard in force today`);
-    if (noEpc > 0) parts.push(`${formatInt(noEpc)} ${noEpc === 1 ? 'is' : 'are'} let without a valid EPC`);
+    if (noEpc > 0) parts.push(`${formatInt(noEpc)} ${noEpc === 1 ? 'has' : 'have'} no valid EPC on record`);
     out.push(`${assets(failsNow + noEpc)} need action now: ${parts.join(' and ')}.`);
   } else {
     out.push('No assets fail the minimum EPC standard in force today.');
@@ -70,7 +70,7 @@ export function portfolioSummary(list: readonly Asset[], rules: Rules): string[]
     const phrases = future.map((m, i) => {
       const when = milestoneText(m.date ?? '', m.announced);
       const tail = m.announced ? ` if the announced ${scopeOf(m.date ?? '')}requirement is legislated` : '';
-      if (i === 0) return `${assets(m.count)} would be non-compliant by ${when}${tail}`;
+      if (i === 0) return `${assets(m.count)} would fall short of the required EPC by ${when}${tail}`;
       const prev = future[i - 1]?.count ?? 0;
       return `${m.count > prev ? 'rising to' : 'unchanged at'} ${formatInt(m.count)} by ${when}${tail}`;
     });
@@ -93,8 +93,8 @@ export function portfolioSummary(list: readonly Asset[], rules: Rules): string[]
       costed > 0
         ? `The indicative upgrade budget is ${formatGbpCompact(k.upgradeBudget)} across ${assets(costed)}${fallback}${unknown}.`
         : k.nonCompliant === 1
-          ? 'The one non-compliant asset has no published cost estimate.'
-          : `None of the ${formatInt(k.nonCompliant)} non-compliant assets has a published cost estimate.`,
+          ? 'The one asset short of the required EPC has no published cost estimate.'
+          : `None of the ${formatInt(k.nonCompliant)} assets short of the required EPC has a published cost estimate.`,
     );
   }
 

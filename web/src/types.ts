@@ -70,7 +70,7 @@ export interface Rule {
   use: Use;
   tenure: Tenure;
   min_band: Band;
-  min_floor_area_m2?: number;
+  floor_area_over_m2?: number;
   deadline: string | null;
   status: RuleStatus;
   note?: string;
@@ -86,4 +86,75 @@ export interface Rules {
   tiers: { watch: number; act: number };
   data_quality: { epc_fresh_years: number; epc_valid_years: number };
   fallback_upgrade_cost_gbp: Record<Use, FallbackCost>;
+}
+
+// --- V2: commercial exposure to the proposed 2031 rule (PLAN-V2.md B1) ---
+
+/** The assessor's payback category on the EPC register. The register gives no year ranges. */
+export type PaybackType = 'short' | 'medium' | 'long' | 'other';
+
+export interface CommercialRec {
+  item: number;
+  text: string;
+  payback_type: PaybackType;
+}
+
+export interface CommercialCertificate {
+  /** Null for certificates of 1,000 m² or less from the V1 lookup, which doesn't carry it. */
+  certificate_number: string | null;
+  uprn: string | null;
+  postcode: string | null;
+  la_name: string | null;
+  band_current: Band;
+  score_current: number | null;
+  floor_area_m2: number | null;
+  lodgement_date: string; // YYYY-MM-DD
+  property_type: string | null;
+  /** Null when recommendations by payback type aren't available for this certificate. */
+  recs: CommercialRec[] | null;
+}
+
+export type ExposureStatus =
+  | 'out_of_scope'
+  | 'unmatched'
+  | 'no_valid_epc'
+  | 'below_minimum'
+  | 'exposed_2031'
+  | 'check_building_size'
+  | 'below_threshold'
+  | 'meets_b';
+
+export interface ExposureInput {
+  tenure: Tenure;
+  /** The certificate matched by UPRN or chosen by the user. Never a neighbour's or a postcode median. */
+  certificate: CommercialCertificate | null;
+  building_area_m2: number | null;
+  lease_end: string | null; // YYYY-MM-DD
+}
+
+/** A commercial building under review: the client's own facts plus the certificate selected for it. */
+export interface CommercialAsset {
+  asset_id: string;
+  asset_name: string | null;
+  uprn: string | null;
+  postcode: string | null;
+  tenure: Tenure;
+  building_area_m2: number | null;
+  annual_rent_gbp: number | null;
+  lease_end: string | null;
+  certificate: CommercialCertificate | null;
+  /** Certificates at the postcode, offered when the UPRN gave no match. Never selected automatically. */
+  candidates: CommercialCertificate[];
+  /** The user said none of the candidates is their building. */
+  none_match: boolean;
+}
+
+export interface Exposure {
+  status: ExposureStatus;
+  /** Last day the certificate is valid; null without a certificate. */
+  certificate_expiry: string | null;
+  /** Null (not false) when there is no valid certificate. */
+  certificate_expires_before_2031: boolean | null;
+  /** Null (not false) when no lease end was supplied. */
+  lease_ends_before_2031: boolean | null;
 }
