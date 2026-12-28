@@ -87,3 +87,57 @@ export interface Rules {
   data_quality: { epc_fresh_years: number; epc_valid_years: number };
   fallback_upgrade_cost_gbp: Record<Use, FallbackCost>;
 }
+
+// --- V2: commercial exposure to the proposed 2031 rule (PLAN-V2.md B1) ---
+
+/** The assessor's payback category on the EPC register. The register gives no year ranges. */
+export type PaybackType = 'short' | 'medium' | 'long' | 'other';
+
+export interface CommercialRec {
+  item: number;
+  text: string;
+  payback_type: PaybackType;
+}
+
+export interface CommercialCertificate {
+  /** Null for certificates of 1,000 m² or less from the V1 lookup, which doesn't carry it. */
+  certificate_number: string | null;
+  uprn: string | null;
+  postcode: string | null;
+  la_name: string | null;
+  band_current: Band;
+  score_current: number | null;
+  floor_area_m2: number | null;
+  lodgement_date: string; // YYYY-MM-DD
+  property_type: string | null;
+  /** Null when recommendations by payback type aren't available for this certificate. */
+  recs: CommercialRec[] | null;
+}
+
+export type ExposureStatus =
+  | 'out_of_scope'
+  | 'unmatched'
+  | 'no_valid_epc'
+  | 'below_minimum'
+  | 'exposed_2031'
+  | 'check_building_size'
+  | 'below_threshold'
+  | 'meets_b';
+
+export interface ExposureInput {
+  tenure: Tenure;
+  /** The certificate matched by UPRN or chosen by the user. Never a neighbour's or a postcode median. */
+  certificate: CommercialCertificate | null;
+  building_area_m2: number | null;
+  lease_end: string | null; // YYYY-MM-DD
+}
+
+export interface Exposure {
+  status: ExposureStatus;
+  /** Last day the certificate is valid; null without a certificate. */
+  certificate_expiry: string | null;
+  /** Null (not false) when there is no valid certificate. */
+  certificate_expires_before_2031: boolean | null;
+  /** Null (not false) when no lease end was supplied. */
+  lease_ends_before_2031: boolean | null;
+}

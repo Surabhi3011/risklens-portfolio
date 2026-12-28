@@ -115,7 +115,7 @@ All hard rules in `CLAUDE.md` stay: open data only, no backend, no published add
 ### Block B: Tuesday morning and afternoon
 
 **B1. Data types and exposure logic** (`lib/exposure.ts`, separate from the existing risk score)
-- [ ] Give every commercial asset one status, checked in this order:
+- [x] Give every commercial asset one status, checked in this order:
 
 | Status | Condition |
 |---|---|
@@ -127,9 +127,9 @@ All hard rules in `CLAUDE.md` stay: open data only, no backend, no published add
 | Below size threshold | Total building area supplied and 1,000 m² or less |
 | Meets B today | Band A or B |
 
-- [ ] Owner-occupied assets are "Out of scope" before any other check.
-- [ ] Add two flags: certificate expires before 2031, and lease ends before 2031.
-- [ ] Count recommendations by payback type, as evidence for a specialist. It is not a test result.
+- [x] Owner-occupied assets are "Out of scope" before any other check.
+- [x] Add two flags: certificate expires before 2031, and lease ends before 2031.
+- [x] Count recommendations by payback type, as evidence for a specialist. It is not a test result.
 - *Done when:* there is at least one unit test per status, plus boundary tests on area and expiry dates.
 
 **B2. Upload that works for a real client**
