@@ -14,7 +14,7 @@ describe('portfolioSummary', () => {
     expect(portfolioSummary(assets, rules)).toEqual([
       'This selection of 180 assets (150 residential, 30 commercial) across 4 local authorities was screened against current and upcoming EPC rules and Environment Agency flood data.',
       '72 assets (40%) are rated EPC D or below.',
-      '14 assets need action now: 1 fails the minimum standard in force today and 13 are let without a valid EPC.',
+      '14 assets need action now: 1 fails the minimum standard in force today and 13 have no valid EPC on record.',
       'On current certificates, 70 assets would be non-compliant by October 2030, rising to 72 by 2031 if the announced non-domestic requirement is legislated.',
       '42 assets (23%) are in Flood Zone 3, and 48 have a high flood risk from at least one source.',
       'The indicative upgrade budget is £973k across 65 assets, 9 of them at the government average cost because the EPC gives none; 7 more have no cost estimate.',

@@ -41,7 +41,7 @@ export const RULE_STATUS_LABEL: Record<Rule['status'], string> = {
 /** Plain-English description of a rule from rules.json, e.g. "Domestic rented: minimum EPC C". */
 export function ruleDescription(rule: Rule): string {
   const scope = rule.use === 'residential' ? 'Domestic' : 'Non-domestic';
-  const area = rule.min_floor_area_m2 !== undefined ? ` (${String(rule.min_floor_area_m2)} m² and over)` : '';
+  const area = rule.floor_area_over_m2 !== undefined ? ` (over ${String(rule.floor_area_over_m2)} m²)` : '';
   return `${scope} rented${area}: minimum EPC ${rule.min_band}`;
 }
 

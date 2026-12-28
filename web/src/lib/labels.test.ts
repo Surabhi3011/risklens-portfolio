@@ -15,8 +15,8 @@ describe('epcAge', () => {
 describe('ruleDescription', () => {
   it('describes domestic and size-limited non-domestic rules', () => {
     const dom: Rule = { id: 'x', use: 'residential', tenure: 'rented', min_band: 'C', deadline: '2030-10-01', status: 'confirmed_policy' };
-    const nd: Rule = { ...dom, use: 'commercial', min_band: 'B', min_floor_area_m2: 1000, status: 'announced' };
+    const nd: Rule = { ...dom, use: 'commercial', min_band: 'B', floor_area_over_m2: 1000, status: 'announced' };
     expect(ruleDescription(dom)).toBe('Domestic rented: minimum EPC C');
-    expect(ruleDescription(nd)).toBe('Non-domestic rented (1000 m² and over): minimum EPC B');
+    expect(ruleDescription(nd)).toBe('Non-domestic rented (over 1000 m²): minimum EPC B');
   });
 });

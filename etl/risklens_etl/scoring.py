@@ -87,10 +87,10 @@ def band_fails(band: str, min_band: str) -> bool:
 def rule_applies(rule: dict[str, Any], a: ScoreInput) -> bool:
     if rule["use"] != a["use"] or rule["tenure"] != a["tenure"]:
         return False
-    min_area = rule.get("min_floor_area_m2")
-    if min_area is not None:
+    over_area = rule.get("floor_area_over_m2")
+    if over_area is not None:
         # Unknown floor area: we can't show the size threshold is met, so the rule doesn't apply.
-        return a["floor_area_m2"] is not None and a["floor_area_m2"] >= min_area
+        return a["floor_area_m2"] is not None and a["floor_area_m2"] > over_area
     return True
 
 

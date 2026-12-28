@@ -106,7 +106,7 @@ describe('complianceTimeline', () => {
         res(null, 'no_epc'), // failing today
         res('D', 'fails_future'), // fails the 2030 residential C rule
         res('C', 'compliant'), // never fails
-        big('C'), // fails the 2031 commercial B rule (>= 1000 m2)
+        big('C'), // fails the 2031 commercial B rule (> 1000 m2)
       ],
       rules,
     );

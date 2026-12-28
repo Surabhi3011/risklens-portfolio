@@ -70,7 +70,7 @@ export interface Rule {
   use: Use;
   tenure: Tenure;
   min_band: Band;
-  min_floor_area_m2?: number;
+  floor_area_over_m2?: number;
   deadline: string | null;
   status: RuleStatus;
   note?: string;

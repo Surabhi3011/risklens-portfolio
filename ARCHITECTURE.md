@@ -171,7 +171,7 @@ Target a total size under 25 MB. If the files are larger, reduce the demo areas.
     { "id": "dom_mees_current", "use": "residential", "tenure": "rented", "min_band": "E", "deadline": null, "status": "in_force" },
     { "id": "dom_mees_2030", "use": "residential", "tenure": "rented", "min_band": "C", "deadline": "2030-10-01", "status": "confirmed_policy", "note": "EPC C or equivalent; new EPC metrics may change the mapping" },
     { "id": "nondom_mees_current", "use": "commercial", "tenure": "rented", "min_band": "E", "deadline": null, "status": "in_force" },
-    { "id": "nondom_mees_2031", "use": "commercial", "tenure": "rented", "min_band": "B", "min_floor_area_m2": 1000, "deadline": "2031-01-01", "status": "announced", "note": "Where cost-effective; subject to secondary legislation; exact date TBC" }
+    { "id": "nondom_mees_2031", "use": "commercial", "tenure": "rented", "min_band": "B", "floor_area_over_m2": 1000, "deadline": "2031-01-01", "status": "announced", "note": "Where cost-effective; subject to secondary legislation; exact date TBC" }
   ],
   "weights": { "compliance": 0.5, "flood": 0.35, "data_quality": 0.15 },
   "tiers": { "watch": 30, "act": 60 },
@@ -202,7 +202,7 @@ Scoring:
   - If none are available (and always for `no_epc`), use the fallback from config. If the fallback is `TODO`, the value is null and the UI shows "cost unknown".
   - `upgrade_cost_source` records which branch applied (`recommendations`, `fallback`, `not_required`, or null). The UI labels fallback figures as a government average.
   - The residential fallback is £5,400: the average spend per property to reach the 2030 standard, from the DESNZ impact assessment cited in the January 2026 government response on privately rented homes (cost cap £10,000). No open per-building figure was found for non-domestic buildings, so the commercial fallback stays `TODO`.
-- **Rules with `min_floor_area_m2`** apply only when the floor area is known and at least that size.
+- **Rules with `floor_area_over_m2`** apply only when the floor area is known and strictly greater than that size (exactly 1,000 m² is not covered).
 - **Data-quality age** is measured against `as_of`. "Under 5 years" means lodged strictly after `as_of` minus 5 years.
 - **Shared fixture:** the cases in `etl/tests/fixtures/scoring_cases.json` are hand-checked, and both pytest and vitest run them.
 

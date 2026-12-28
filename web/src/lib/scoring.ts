@@ -66,9 +66,9 @@ export function bandFails(band: Band, minBand: Band): boolean {
 
 export function ruleApplies(rule: Rule, a: Pick<ScoreInput, 'use' | 'tenure' | 'floor_area_m2'>): boolean {
   if (rule.use !== a.use || rule.tenure !== a.tenure) return false;
-  if (rule.min_floor_area_m2 !== undefined) {
+  if (rule.floor_area_over_m2 !== undefined) {
     // Unknown floor area: we can't show the size threshold is met, so the rule doesn't apply.
-    return a.floor_area_m2 !== null && a.floor_area_m2 >= rule.min_floor_area_m2;
+    return a.floor_area_m2 !== null && a.floor_area_m2 > rule.floor_area_over_m2;
   }
   return true;
 }

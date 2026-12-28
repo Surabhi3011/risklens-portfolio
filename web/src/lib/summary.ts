@@ -48,7 +48,7 @@ export function portfolioSummary(list: readonly Asset[], rules: Rules): string[]
   if (failsNow + noEpc > 0) {
     const parts: string[] = [];
     if (failsNow > 0) parts.push(`${formatInt(failsNow)} ${failsNow === 1 ? 'fails' : 'fail'} the minimum standard in force today`);
-    if (noEpc > 0) parts.push(`${formatInt(noEpc)} ${noEpc === 1 ? 'is' : 'are'} let without a valid EPC`);
+    if (noEpc > 0) parts.push(`${formatInt(noEpc)} ${noEpc === 1 ? 'has' : 'have'} no valid EPC on record`);
     out.push(`${assets(failsNow + noEpc)} need action now: ${parts.join(' and ')}.`);
   } else {
     out.push('No assets fail the minimum EPC standard in force today.');
